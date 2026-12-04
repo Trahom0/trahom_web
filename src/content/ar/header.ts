@@ -54,6 +54,7 @@ export const header = {
     }
   ],
   "donateButton": "تبرع الآن",
+  "sponsorButton": "اكفل يتيمًا",
   "mobileFooterLinks": {
     "privacy": "سياسة الخصوصية",
     "terms": "شروط الاستخدام"

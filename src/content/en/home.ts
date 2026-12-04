@@ -2,6 +2,7 @@ export const home = {
   hero: {
     title: 'Human support, delivered with dignity.',
     description: 'We work on the ground in Gaza every day, bringing winter relief, clean water and food to the families who need it most.',
+    sponsorCtaLabel: 'Choose an orphan to sponsor',
     ctaLabel: 'Join our mission',
     donorCount: 'Thousands choose to keep giving',
     stats: {

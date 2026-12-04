@@ -2,6 +2,7 @@ export const home = {
   hero: {
     title: 'Onurla ulaşan destek, insandan insana.',
     description: 'Gazze’de ihtiyaçlar büyürken zaman daralıyor. Biz, sahada ailelerle doğrudan temas kurarak gecikmeye tahammülü olmayanı ulaştırmaya çalışıyoruz: kışın sıcaklık ve barınma, temiz su ve gıda. Trahom, sahadan doğan bir inisiyatif; yardımı emanet bilir ve insana yakışır biçimde ulaştırmayı ilke edinir.',
+    sponsorCtaLabel: 'Sponsor olacağınız yetimi seçin',
     ctaLabel: 'Dayanışmaya katıl',
     donorCount: 'Binlerce kişi düzenli destek veriyor',
     stats: {

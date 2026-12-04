@@ -24,6 +24,7 @@ export const header = {
     { key: 'sponsor-orphan', label: 'Yetim Sponsorluğu' }
   ],
   donateButton: 'Şimdi bağış yap',
+  sponsorButton: 'Yetime sponsor ol',
   mobileFooterLinks: {
     privacy: 'Gizlilik Politikası',
     terms: 'Kullanım Şartları'

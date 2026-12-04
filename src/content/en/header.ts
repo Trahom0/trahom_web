@@ -24,6 +24,7 @@ export const header = {
     { key: 'sponsor-orphan', label: 'Sponsor an Orphan' }
   ],
   donateButton: 'Donate Now',
+  sponsorButton: 'Sponsor an orphan',
   mobileFooterLinks: {
     privacy: 'Privacy Policy',
     terms: 'Terms of Service'

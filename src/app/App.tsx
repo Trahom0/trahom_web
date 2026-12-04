@@ -276,13 +276,22 @@ export default function App({ initialPath }: AppProps) {
               {homeContent.hero.description}
             </p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 sm:pt-4">
-              <PrimaryButton
-                size="md"
-                className="sm:px-8 sm:py-3.5 flex items-center gap-2 w-full sm:w-auto justify-center"
-                onClick={() => navigateTo('contact')}
-              >
-                {homeContent.hero.ctaLabel}
-              </PrimaryButton>
+              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <PrimaryButton
+                  href={`${getPathForPage('sponsor-orphan', language)}#orphans`}
+                  size="md"
+                  className="sm:px-8 sm:py-3.5 flex items-center gap-2 w-full sm:w-auto justify-center font-medium"
+                >
+                  {homeContent.hero.sponsorCtaLabel}
+                </PrimaryButton>
+                <a
+                  href={getPathForPage('contact', language)}
+                  onClick={handleNavClick('contact')}
+                  className="px-6 py-3 sm:px-8 sm:py-3.5 rounded-full border border-black/15 hover:border-[#e1a226] hover:text-[#e1a226] transition-colors flex items-center justify-center w-full sm:w-auto"
+                >
+                  {homeContent.hero.ctaLabel}
+                </a>
+              </div>
               <div className="flex items-center gap-2">
                 <div className="flex -space-x-3">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#A8D5E2] border-2 border-white" />

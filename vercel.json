@@ -39,6 +39,21 @@
       "source": "/:lang(ar|tr)/sponsorships",
       "destination": "/:lang/sponsor-orphan",
       "permanent": false
+    },
+    {
+      "source": "/orphans",
+      "destination": "/ar/sponsor-orphan#orphans",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(ar|tr)/orphans",
+      "destination": "/:lang/sponsor-orphan#orphans",
+      "permanent": false
+    },
+    {
+      "source": "/en/orphans",
+      "destination": "/sponsor-orphan#orphans",
+      "permanent": false
     }
   ],
   "rewrites": [

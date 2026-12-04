@@ -128,6 +128,10 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
     cause: 'winter-campaign',
     campaign: 'winter-2026'
   });
+  // The list of orphans waiting for a sponsor (a full page load, so the browser jumps to the list).
+  const orphansHref = `${getPathForPage('sponsor-orphan', activeLanguage)}#orphans`;
+  const sponsorButtonClass =
+    'inline-flex items-center justify-center rounded-full bg-[#103b51] text-white hover:bg-[#0c2e40] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e1a226]';
   const promoDonateHref = `${getPathForPage('donate', activeLanguage)}?${promoParams.toString()}`;
   const handlePromoDonateClick = (event: { preventDefault: () => void }) => {
     event.preventDefault();
@@ -237,7 +241,7 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
         >
           <img src={logoImage} alt={content.header.logoAlt} className="h-12 w-auto" />
         </a>
-        <nav className="hidden lg:flex items-center gap-8 whitespace-nowrap">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-8 whitespace-nowrap">
           {navItems.map((item) =>
             item.key === 'campaigns' ? (
               // "Campaigns" opens a small menu (on hover or keyboard focus) that also holds the orphan pages,
@@ -327,10 +331,16 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
               </div>
             </div>
           </div>
+          <a href={orphansHref} className={`${sponsorButtonClass} px-6 py-2.5`}>
+            {content.header.sponsorButton}
+          </a>
           <PrimaryButton type="button" size="sm" onClick={handleDonateClick}>
             {content.header.donateButton}
           </PrimaryButton>
         </nav>
+        <a href={orphansHref} className={`${sponsorButtonClass} lg:hidden ms-auto me-3 px-4 py-2 text-sm font-medium`}>
+          {content.header.sponsorButton}
+        </a>
         <button
           className="lg:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -434,9 +444,14 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
                   exit={{ opacity: 0, x: 50 }}
                   transition={{ delay: 0.35, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                 >
-                  <PrimaryButton size="xl" className="text-lg" onClick={handleMenuDonateClick}>
-                    {content.header.donateButton}
-                  </PrimaryButton>
+                  <div className="flex flex-col gap-3">
+                    <a href={orphansHref} className={`${sponsorButtonClass} px-12 py-4 text-lg`}>
+                      {content.header.sponsorButton}
+                    </a>
+                    <PrimaryButton size="xl" className="text-lg" onClick={handleMenuDonateClick}>
+                      {content.header.donateButton}
+                    </PrimaryButton>
+                  </div>
                 </motion.div>
 
               </nav>

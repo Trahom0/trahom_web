@@ -52,9 +52,10 @@ export const cloudinaryVideos = {
   homeGalleryWater2: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.homeGalleryWater2),
   homeGalleryWaterDistribute: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.homeGalleryWaterDistribute),
   homeGalleryWinterCampaign: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.homeGalleryWinterCampaign),
-  campaignWater: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.campaignWater),
-  campaignWinter: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.campaignWinter),
-  campaignFood: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.campaignFood),
+  // Field footage from October 2026, served from the site itself (public/videos).
+  campaignWater: '/videos/water-trucks-2026-10.mp4',
+  campaignWinter: '/videos/winter-blankets-2026-12.mp4',
+  campaignFood: '/videos/food-meals-2026-10.mp4',
   impactInterviewOne: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.impactInterviewOne),
   impactInterviewTwo: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.impactInterviewTwo),
   galleryFeatured: makeCloudinaryVideoUrl(cloudinaryVideoPublicIds.galleryFeatured)

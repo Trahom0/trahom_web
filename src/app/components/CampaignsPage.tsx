@@ -49,19 +49,11 @@ export function CampaignsPage({ onNavigate, language, onLanguageChange }: Campai
     'orphan-sponsorship': { image: orphanCampaignImage },
     water: { image: waterCampaignImage, videoSrc: cloudinaryVideos.campaignWater },
     'winter-campaign': {
-      image: 'https://images.unsplash.com/photo-1763123103565-def5bd258217?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3aW50ZXIlMjBjb2xkJTIwd2VhdGhlciUyMGh1bWFuaXRhcmlhbnxlbnwxfHx8fDE3Njc1MjU1NTV8MA&ixlib=rb-4.1.0&q=80&w=1080',
-      imageSrcSet: buildUnsplashSrcSet(
-        'https://images.unsplash.com/photo-1763123103565-def5bd258217?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3aW50ZXIlMjBjb2xkJTIwd2VhdGhlciUyMGh1bWFuaXRhcmlhbnxlbnwxfHx8fDE3Njc1MjU1NTV8MA&ixlib=rb-4.1.0&q=80&w=1080'
-      ),
-      imageSizes: campaignImageSizes,
+      image: '/videos/winter-blankets-2026-12-poster.jpg',
       videoSrc: cloudinaryVideos.campaignWinter
     },
     'food-security': {
-      image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmb29kJTIwZGlzdHJpYnV0aW9uJTIwaHVtYW5pdGFyaWFufGVufDF8fHx8MTc2NzUyNjE0MXww&ixlib=rb-4.1.0&q=80&w=1080',
-      imageSrcSet: buildUnsplashSrcSet(
-        'https://images.unsplash.com/photo-1593113598332-cd288d649433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmb29kJTIwZGlzdHJpYnV0aW9uJTIwaHVtYW5pdGFyaWFufGVufDF8fHx8MTc2NzUyNjE0MXww&ixlib=rb-4.1.0&q=80&w=1080'
-      ),
-      imageSizes: campaignImageSizes,
+      image: '/videos/food-meals-2026-10-poster.jpg',
       videoSrc: cloudinaryVideos.campaignFood
     }
   };

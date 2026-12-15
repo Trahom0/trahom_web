@@ -10,7 +10,7 @@
 // Body (JSON): { session_id, options: ('photo'|'video'|'dedication'|'report')[], dedication?, comment?,
 //   whatsapp?, consent: true, language }
 // Answer: 200 { ok: true } | 400 { error } | 403 | 404 (not a paid donation) | 429 | 503
-import { clientIp, isFromOurSite } from './_lib/measure';
+import { clientIp, isFromOurSite } from './_lib/measure.js';
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;

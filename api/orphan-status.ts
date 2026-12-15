@@ -17,7 +17,7 @@
 //   TRAHOM_WEBSITE_API_SECRET  the same random value as in Firebase Secret Manager (at least 32 characters).
 import { createHmac, timingSafeEqual } from 'crypto';
 import { list, put } from '@vercel/blob';
-import { readAttribution, saveAttribution, sendGa4Event, sendMetaEvents } from './_lib/measure';
+import { readAttribution, saveAttribution, sendGa4Event, sendMetaEvents } from './_lib/measure.js';
 
 const SECRET = process.env.TRAHOM_WEBSITE_API_SECRET ?? '';
 const SPONSORED_FILE = 'orphans/sponsored.json';

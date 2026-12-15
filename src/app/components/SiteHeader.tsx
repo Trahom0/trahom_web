@@ -1,4 +1,4 @@
-import { ChevronDown, Languages, Menu, Smartphone, Snowflake, X } from 'lucide-react';
+import { ChevronDown, HeartHandshake, Languages, Menu, Smartphone, Snowflake, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import logoImage from '../../assets/logo and qr code.svg';
@@ -17,6 +17,12 @@ type SiteHeaderProps = {
 export function SiteHeader({ onNavigate, activePage, language, onLanguageChange }: SiteHeaderProps) {
   const languages = content.header.languages;
   const [isScrolled, setIsScrolled] = useState(false);
+  // The top banner alternates between the current campaign and orphan sponsorship, every 7 seconds.
+  const [showSponsorPromo, setShowSponsorPromo] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setShowSponsorPromo((current) => !current), 7000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState(language ?? languages[0]?.code ?? 'EN');
@@ -128,8 +134,8 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
     cause: 'winter-campaign',
     campaign: 'winter-2026'
   });
-  // The list of orphans waiting for a sponsor (a full page load, so the browser jumps to the list).
-  const orphansHref = `${getPathForPage('sponsor-orphan', activeLanguage)}#orphans`;
+  // The sponsorship page: choose a child, then send a request (a full page load).
+  const orphansHref = getPathForPage('sponsor', activeLanguage);
   const sponsorButtonClass =
     'inline-flex items-center justify-center rounded-full bg-[#103b51] text-white hover:bg-[#0c2e40] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e1a226]';
   const promoDonateHref = `${getPathForPage('donate', activeLanguage)}?${promoParams.toString()}`;
@@ -155,16 +161,25 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
             }`}
             dir={activeLanguage === 'AR' ? 'rtl' : 'ltr'}
           >
-            <Snowflake className="w-4 h-4" />
-            <span>{promoBar.message}</span>
+            {showSponsorPromo ? <HeartHandshake className="w-4 h-4" /> : <Snowflake className="w-4 h-4" />}
+            <span>{showSponsorPromo ? promoBar.sponsorMessage : promoBar.message}</span>
           </p>
-          <a
-            href={promoDonateHref}
-            onClick={handlePromoDonateClick}
-            className="inline-flex items-center justify-center rounded-full bg-white text-[#e1a226] px-4 py-2 text-sm font-semibold whitespace-nowrap hover:bg-white/90 transition-colors"
-          >
-            {promoBar.ctaLabel}
-          </a>
+          {showSponsorPromo ? (
+            <a
+              href={orphansHref}
+              className="inline-flex items-center justify-center rounded-full bg-[#103b51] text-white px-4 py-2 text-sm font-semibold whitespace-nowrap hover:bg-[#0c2e40] transition-colors"
+            >
+              {promoBar.sponsorCtaLabel}
+            </a>
+          ) : (
+            <a
+              href={promoDonateHref}
+              onClick={handlePromoDonateClick}
+              className="inline-flex items-center justify-center rounded-full bg-white text-[#e1a226] px-4 py-2 text-sm font-semibold whitespace-nowrap hover:bg-white/90 transition-colors"
+            >
+              {promoBar.ctaLabel}
+            </a>
+          )}
         </div>
       </div>
       <AnimatePresence initial={false}>

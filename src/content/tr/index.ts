@@ -13,6 +13,7 @@ import { privacy } from './privacy';
 import { seo } from './seo';
 import { shared } from './shared';
 import { sponsorOrphan } from './sponsorOrphan';
+import { sponsorLanding } from './sponsorLanding';
 import { appPage } from './appPage';
 import { terms } from './terms';
 
@@ -29,6 +30,7 @@ export const trContent = {
   gallery,
   familySignup,
   sponsorOrphan,
+  sponsorLanding,
   appPage,
   seo,
   privacy,

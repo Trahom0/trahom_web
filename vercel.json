@@ -54,6 +54,21 @@
       "source": "/en/orphans",
       "destination": "/sponsor-orphan#orphans",
       "permanent": false
+    },
+    {
+      "source": "/kafala",
+      "destination": "/ar/sponsor",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(ar|tr)/kafala",
+      "destination": "/:lang/sponsor",
+      "permanent": false
+    },
+    {
+      "source": "/en/kafala",
+      "destination": "/sponsor",
+      "permanent": false
     }
   ],
   "rewrites": [

@@ -651,6 +651,170 @@ const downloadCsv = (rows: AppSignup[]) => {
   URL.revokeObjectURL(link.href);
 };
 
+// Donors' requests for a specific record of their donation (photo, video, a name or dedication, a delivery
+// message). They live on the donation in Stripe; the team moves each from new to in progress to done.
+type DocRequest = {
+  kind: 'payment' | 'subscription';
+  id: string;
+  amount: number;
+  currency: string;
+  cause: string;
+  options: string[];
+  dedication: string;
+  comment: string;
+  whatsapp: string;
+  email: string;
+  language: string;
+  at: string;
+  status: string;
+  note: string;
+  stripeUrl: string;
+};
+
+const DOC_OPTION_LABELS: Record<string, string> = {
+  photo: 'صورة',
+  video: 'فيديو قصير',
+  dedication: 'اسم أو إهداء',
+  report: 'رسالة وصول'
+};
+const DOC_STATUS_LABELS: Record<string, string> = { new: 'جديد', in_progress: 'قيد العمل', done: 'تم التوثيق' };
+const DOC_STATUS_STYLES: Record<string, string> = {
+  new: 'bg-amber-100 text-amber-800',
+  in_progress: 'bg-sky-100 text-sky-800',
+  done: 'bg-emerald-100 text-emerald-800'
+};
+
+function DocRequestsPanel() {
+  const [requests, setRequests] = useState<DocRequest[]>([]);
+  const [filter, setFilter] = useState<'open' | 'done'>('open');
+  const [loaded, setLoaded] = useState(false);
+  const [busyId, setBusyId] = useState('');
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const data = await call('doc-requests');
+      setRequests(data.requests ?? []);
+      setError('');
+    } catch (loadError) {
+      setError(messageFor(loadError));
+    } finally {
+      setLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const setStatus = async (item: DocRequest, status: string) => {
+    setBusyId(item.id);
+    try {
+      await call('doc-request-status', { kind: item.kind, id: item.id, status, note: notes[item.id] ?? item.note });
+      setRequests((current) => current.map((row) => (row.id === item.id ? { ...row, status, note: notes[item.id] ?? row.note } : row)));
+    } catch (saveError) {
+      setError(messageFor(saveError));
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const shown = requests.filter((item) => (filter === 'done' ? item.status === 'done' : item.status !== 'done'));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-foreground/70">
+          طلبات المتبرعين لتوثيق تبرعهم. الطلب محفوظ على التبرع نفسه في Stripe. الطلبات الجديدة قد تحتاج دقيقة لتظهر.
+        </p>
+        <div className="flex gap-2">
+          {(['open', 'done'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              className={`rounded-lg px-3 py-1.5 text-sm ${filter === key ? 'bg-[#103b51] text-white' : 'bg-black/5'}`}
+            >
+              {key === 'open' ? 'المفتوحة' : 'المنجزة'}
+            </button>
+          ))}
+          <button type="button" onClick={() => void load()} className="rounded-lg px-3 py-1.5 text-sm bg-black/5">
+            تحديث
+          </button>
+        </div>
+      </div>
+      {error && <p className="rounded-xl bg-rose-50 text-rose-700 p-3">{error}</p>}
+      {!loaded ? (
+        <p className="text-foreground/60">جارٍ التحميل…</p>
+      ) : shown.length === 0 ? (
+        <p className="bg-white rounded-2xl p-6 text-foreground/60">لا توجد طلبات هنا.</p>
+      ) : (
+        <div className="space-y-3">
+          {shown.map((item) => (
+            <div key={item.id} className="bg-white rounded-2xl shadow-sm p-5 space-y-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                <span className={`rounded-full px-3 py-1 text-xs font-medium ${DOC_STATUS_STYLES[item.status] ?? 'bg-black/5'}`}>
+                  {DOC_STATUS_LABELS[item.status] ?? item.status}
+                </span>
+                <span className="font-medium" dir="ltr">
+                  {(item.amount / 100).toFixed(2)} {item.currency}
+                </span>
+                <span className="text-foreground/60">{item.kind === 'subscription' ? 'شهري' : 'مرة واحدة'}</span>
+                {item.cause && <span className="text-foreground/60">{item.cause}</span>}
+                {item.at && <span className="text-foreground/60">{formatDate(item.at)}</span>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {item.options.map((option) => (
+                  <span key={option} className="rounded-lg bg-[#e1a226]/15 px-3 py-1 text-sm">
+                    {DOC_OPTION_LABELS[option] ?? option}
+                  </span>
+                ))}
+              </div>
+              {item.dedication && (
+                <p className="text-sm">
+                  <span className="text-foreground/60">الاسم أو الإهداء: </span>
+                  <span className="font-medium">{item.dedication}</span>
+                </p>
+              )}
+              {item.comment && <p className="text-sm whitespace-pre-wrap bg-black/[0.03] rounded-xl p-3">{item.comment}</p>}
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/70">
+                {item.email && <span dir="ltr">{item.email}</span>}
+                {item.whatsapp && <span dir="ltr">WhatsApp {item.whatsapp}</span>}
+                <a href={item.stripeUrl} target="_blank" rel="noopener noreferrer" className="text-[#c78f1f] hover:underline">
+                  فتح التبرع في Stripe
+                </a>
+              </div>
+              <input
+                value={notes[item.id] ?? item.note}
+                onChange={(event) => setNotes((current) => ({ ...current, [item.id]: event.target.value }))}
+                maxLength={300}
+                placeholder="ملاحظة للفريق (اختياري): مثلاً متى وأين تم التوثيق"
+                className="w-full rounded-xl border border-black/10 px-3 py-2 text-sm"
+              />
+              <div className="flex flex-wrap gap-2">
+                {(['new', 'in_progress', 'done'] as const)
+                  .filter((status) => status !== item.status)
+                  .map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => void setStatus(item, status)}
+                      className={`rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${status === 'done' ? 'bg-emerald-600 text-white' : 'bg-black/5'}`}
+                    >
+                      {status === 'done' ? 'تم التوثيق ✓' : `نقل إلى «${DOC_STATUS_LABELS[status]}»`}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AppSignupsPanel() {
   const [signups, setSignups] = useState<AppSignup[]>([]);
   const [playUrl, setPlayUrl] = useState('');
@@ -835,7 +999,7 @@ export function AdminApp() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
-  const [view, setView] = useState<'posts' | 'orphans' | 'app' | 'audit'>('posts');
+  const [view, setView] = useState<'posts' | 'orphans' | 'app' | 'docs' | 'audit'>('posts');
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
 
   const loadPosts = useCallback(async () => {
@@ -982,6 +1146,13 @@ export function AdminApp() {
             >
               من الميدان
             </button>
+            <button
+              type="button"
+              onClick={() => setView('docs')}
+              className={`rounded-lg px-4 py-2 ${view === 'docs' ? 'bg-white shadow-sm' : 'text-foreground/60'}`}
+            >
+              طلبات التوثيق
+            </button>
             {isAdmin && (
               <button
                 type="button"
@@ -1031,6 +1202,8 @@ export function AdminApp() {
           <OrphansPanel />
         ) : view === 'app' ? (
           <AppSignupsPanel />
+        ) : view === 'docs' ? (
+          <DocRequestsPanel />
         ) : view === 'audit' ? (
           <div className="bg-white rounded-2xl shadow-sm divide-y divide-black/5">
             {auditEntries.length === 0 && <p className="p-6 text-foreground/60">لا يوجد نشاط بعد.</p>}

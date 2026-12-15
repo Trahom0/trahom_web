@@ -204,6 +204,13 @@ export const seo = {
       keywords: joinKeywords([...baseKeywords, 'تطبيق كفالة يتيم', 'تطبيق كفالة الأيتام', 'تطبيق تراحم']),
       schemaType: 'WebPage'
     },
+    sponsor: {
+      title: 'اكفل يتيماً في غزة | تصل يداً بيد',
+      description:
+        'اكفل يتيماً في غزة: اختر طفلاً، واستلم وثائقه الموثّقة، وتابع كل تسليم عبر تطبيق تراحم. مؤسسة مسجّلة في أونتاريو، كندا.',
+      keywords: joinKeywords([...baseKeywords, 'اكفل يتيم', 'كفالة يتيم غزة', 'تطبيق تراحم']),
+      schemaType: 'WebPage'
+    },
     'sponsor-orphan': {
       title: 'كفالة يتيم في غزة | دعم موثّق وآمن',
       description:

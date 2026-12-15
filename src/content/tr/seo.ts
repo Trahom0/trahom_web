@@ -213,6 +213,13 @@ export const seo = {
       keywords: joinKeywords([...baseKeywords, 'yetim sponsorluğu uygulaması', 'Trahom uygulaması']),
       schemaType: 'WebPage'
     },
+    sponsor: {
+      title: "Gazze'de Bir Yetime Sponsor Olun | Elden Teslim",
+      description:
+        "Gazze'de bir yetime sponsor olun: bir çocuk seçin, doğrulanmış belgelerini alın ve her teslimatı Trahom uygulamasında takip edin.",
+      keywords: joinKeywords([...baseKeywords, 'Gazze yetim sponsorluğu', 'Trahom uygulaması']),
+      schemaType: 'WebPage'
+    },
     'sponsor-orphan': {
       title: 'Gazze’de Bir Yetime Sponsor Olun | Güvenli ve Doğrulanmış Destek',
       description:

@@ -1,4 +1,35 @@
 export const donate = {
+  // Shown after a successful donation: thanks, then an optional request for a specific record (documentation).
+  "thanks": {
+    "title": "Thank you, your donation has arrived",
+    "text": "A receipt is on its way to your email. Trahom’s team in Gaza delivers your donation hand to hand to families.",
+    "docTitle": "Would you like a specific record of your donation?",
+    "docText": "Choose what suits you. Our team keeps your request, works on it during the distribution, and sends you the record.",
+    "options": {
+      "photo": "A photo from the distribution",
+      "video": "A short video from the distribution",
+      "dedication": "A name or dedication written at the distribution",
+      "report": "A short message confirming delivery"
+    },
+    "dedicationLabel": "The name or dedication to write",
+    "dedicationPlaceholder": "For example: in my father’s name, or the … family",
+    "commentLabel": "Your comment or request (optional)",
+    "commentPlaceholder": "Anything you would like us to know",
+    "whatsappLabel": "WhatsApp number to receive the record (optional, with country code)",
+    "consentLabel": "I agree that Trahom keeps my request and works on it.",
+    "privacyNote": "To protect children’s privacy, their faces do not appear in the records.",
+    "submit": "Send my request",
+    "sending": "Sending…",
+    "skip": "No, thank you",
+    "done": "We received your request. Our team will work on it and send you the record.",
+    "errors": {
+      "empty": "Choose a type of record or write a comment.",
+      "dedication": "Please write the name or dedication.",
+      "consent": "Please agree that we keep your request.",
+      "phone": "Please enter a valid WhatsApp number with the country code.",
+      "server": "The request could not be sent. You can write to us at info@trahom.org."
+    }
+  },
   status: {
     success: {
       title: 'Thank you for your donation!',

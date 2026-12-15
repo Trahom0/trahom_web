@@ -2,6 +2,7 @@
 // The source sheet is read on the server, so its address and its private columns
 // (parents, siblings, age, health…) never reach the visitor's browser.
 // Set ORPHANS_CSV_URL in Vercel → Settings → Environment Variables.
+import { deliveryStatsHandler } from './_lib/delivery-stats.js';
 const ORPHANS_CSV_URL = process.env.ORPHANS_CSV_URL;
 
 type OrphanProfile = {
@@ -131,6 +132,11 @@ const buildProfiles = (text: string): OrphanProfile[] | null => {
 };
 
 export default async function handler(req: any, res: any) {
+  // /api/delivery-stats is rewritten here (vercel.json), to stay within the plan's 12 server functions.
+  if (req.query?.a === 'stats') {
+    await deliveryStatsHandler(req, res);
+    return;
+  }
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' });
     return;

@@ -1,4 +1,5 @@
-// Delivery figures for the transparency section of /sponsor, read from Trahom Core. The site never shows a
+// Delivery figures for the transparency section of /sponsor, read from Trahom Core. Served at
+// /api/delivery-stats, which vercel.json rewrites to /api/orphans?a=stats (12-function limit on Hobby). The site never shows a
 // figure that does not come from Core: when TRAHOM_CORE_STATS_URL is not set, or Core does not answer,
 // this returns { stats: null } and the page shows the section without figures.
 //
@@ -9,7 +10,7 @@ const STATS_URL = process.env.TRAHOM_CORE_STATS_URL ?? '';
 
 const count = (value: unknown) => (Number.isInteger(value) && (value as number) >= 0 ? (value as number) : null);
 
-export default async function handler(req: any, res: any) {
+export async function deliveryStatsHandler(req: any, res: any) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     res.status(405).json({ error: 'method-not-allowed' });

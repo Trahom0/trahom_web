@@ -22,7 +22,8 @@ import {
   sendMetaEvents,
   sha256,
   userAgent
-} from './_lib/measure';
+} from './_lib/measure.js';
+import { metaEventHandler } from './_lib/meta-event.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL;
@@ -86,6 +87,11 @@ const emailTeam = async (request: Record<string, string>) => {
 };
 
 export default async function handler(req: any, res: any) {
+  // /api/meta-event is rewritten here (vercel.json), to stay within the plan's 12 server functions.
+  if (req.query?.a === 'event') {
+    await metaEventHandler(req, res);
+    return;
+  }
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');

@@ -73,6 +73,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/meta-event",
+      "destination": "/api/sponsor-request?a=event"
+    },
+    {
+      "source": "/api/delivery-stats",
+      "destination": "/api/orphans?a=stats"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     }

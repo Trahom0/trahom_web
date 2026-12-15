@@ -11,7 +11,7 @@ type AppPromoProps = {
 };
 
 // Pages where the card would get in the way of what the visitor came to do.
-const HIDDEN_ON: PageKey[] = ['donate', 'family-signup', 'app'];
+const HIDDEN_ON: PageKey[] = ['donate', 'family-signup', 'app', 'sponsor'];
 const STORAGE_KEY = 'trahom-app-promo';
 const DISMISS_DAYS = 7; // after "close"
 const DOWNLOADED_DAYS = 60; // after tapping a store button
@@ -109,7 +109,7 @@ export function AppPromo({ page, language }: AppPromoProps) {
   return (
     <aside
       aria-label={labels.title}
-      className="fixed inset-x-3 bottom-20 z-40 sm:inset-x-auto sm:bottom-6 sm:start-6 sm:w-[360px] rounded-2xl bg-[#103b51] text-white shadow-xl shadow-black/25 p-4 print:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+      className="fixed inset-x-3 bottom-[8.5rem] z-40 sm:inset-x-auto sm:bottom-24 md:bottom-6 sm:start-6 sm:w-[360px] rounded-2xl bg-[#103b51] text-white shadow-xl shadow-black/25 p-4 print:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
     >
       <button
         type="button"

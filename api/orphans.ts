@@ -156,9 +156,26 @@ export default async function handler(req: any, res: any) {
       res.status(502).json({ error: 'Unable to load profiles' });
       return;
     }
+    // ?sample=6 returns a few children picked at random, for the sponsorship landing page: a small answer
+    // that loads fast on phones instead of the whole list.
+    // ?code=ABC123 returns that one child (a link from a child's card on the homepage opens its request).
+    const wanted = String(req.query?.code ?? '').trim().toUpperCase().slice(0, 20);
+    if (wanted) {
+      res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+      res.status(200).json({ profiles: profiles.filter((profile) => profile.code.toUpperCase() === wanted), total: profiles.length });
+      return;
+    }
+    const sample = Math.min(Math.max(Number.parseInt(String(req.query?.sample ?? ''), 10) || 0, 0), 12);
+    const answer = sample
+      ? [...profiles]
+          .map((profile) => ({ profile, order: Math.random() }))
+          .sort((a, b) => a.order - b.order)
+          .slice(0, sample)
+          .map(({ profile }) => profile)
+      : profiles;
     // Cache on Vercel's edge for 1 minute: an orphan marked as sponsored disappears within about a minute.
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    res.status(200).json({ profiles });
+    res.status(200).json({ profiles: answer, total: profiles.length });
   } catch (error) {
     console.error('Orphan profiles failed', error);
     res.status(500).json({ error: 'Unable to load profiles' });

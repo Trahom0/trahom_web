@@ -25,13 +25,23 @@ export const shared = {
     label: 'Chat with us',
     ariaLabel: 'Chat with the Trahom team on WhatsApp',
     hint: 'WhatsApp — we reply Sunday to Thursday, 9:00–16:00 (Gaza time)',
-    messages: {
-      default: 'Hello Trahom, I have a question.',
-      donate: 'Hello Trahom, I have a question about donating.',
-      'sponsor-orphan': 'Hello Trahom, I would like to know more about sponsoring an orphan.',
-      campaigns: 'Hello Trahom, I have a question about your campaigns.',
-      contact: 'Hello Trahom, I would like to get in touch.',
-      careers: 'Hello Trahom, I have a question about working or volunteering with you.'
+    sponsorTemplate: "I would like to sponsor an orphan (page: {{page}})",
+    pageNames: {
+      "home": "Home",
+      "mission": "Mission",
+      "impact": "Impact",
+      "campaigns": "Campaigns",
+      "contact": "Contact",
+      "donate": "Donate",
+      "gallery": "Gallery",
+      "careers": "Careers",
+      "family-signup": "Orphan registration",
+      "sponsor-orphan": "Sponsor an orphan",
+      "sponsor": "Sponsor page",
+      "app": "App",
+      "privacy": "Privacy policy",
+      "terms": "Terms",
+      "not-found": "Page not found"
     }
   },
   consent: {
@@ -43,7 +53,12 @@ export const shared = {
   },
   promoBar: {
     message: 'Winter is coming to Gaza: give a family warmth',
-    ctaLabel: 'Donate now'
+    ctaLabel: 'Donate now',
+    // Alternates with the campaign message above.
+    sponsorMessage: "Sponsor an orphan in Gaza and follow your sponsorship yourself",
+    sponsorCtaLabel: "Choose a child",
+    // The button fixed at the bottom of the screen on phones.
+    stickyLabel: "Sponsor an orphan — choose a child"
   },
   "notFound": {
     "title": "This page could not be found",

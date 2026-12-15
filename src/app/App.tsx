@@ -9,6 +9,9 @@ import { DonatePage } from './components/DonatePage';
 import { ImpactPage } from './components/ImpactPage';
 import { FamilySignUpPage } from './components/FamilySignUpPage';
 import { SponsorOrphanPage } from './components/SponsorOrphanPage';
+import { SponsorLandingPage } from './components/SponsorLandingPage';
+import { SponsorStickyBar } from './components/SponsorStickyBar';
+import { HomeSponsorStrip } from './components/HomeSponsorStrip';
 import { AppPage } from './components/AppPage';
 import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { TermsOfServicePage } from './components/TermsOfServicePage';
@@ -33,7 +36,7 @@ import { content, setContentLanguage } from '../content';
 import { actionPaths, getPathForPage, getRouteFromPath, localizePath, pagePaths, type LanguageCode, type PageKey, isPlainLeftClick } from './routes';
 import { cloudinaryVideos } from './cloudinary';
 import { applySeo } from './seo';
-import { trackPageView } from './tracking';
+import { captureAttribution, trackPageView } from './tracking';
 
 type AppProps = {
   initialPath?: string;
@@ -75,6 +78,7 @@ export default function App({ initialPath }: AppProps) {
   useEffect(() => {
     applySeo({ page: currentPage, seo: content.seo, path: getPathForPage(currentPage, language) });
     // Reported only if the visitor accepted advertising measurement.
+    captureAttribution();
     trackPageView();
   }, [currentPage, language]);
 
@@ -197,6 +201,10 @@ export default function App({ initialPath }: AppProps) {
     return <AppPage onNavigate={navigateTo} language={language} onLanguageChange={handleLanguageChange} />;
   }
 
+  if (currentPage === 'sponsor') {
+    return <SponsorLandingPage onNavigate={navigateTo} language={language} onLanguageChange={handleLanguageChange} />;
+  }
+
   if (currentPage === 'sponsor-orphan') {
     return <SponsorOrphanPage onNavigate={navigateTo} language={language} onLanguageChange={handleLanguageChange} />;
   }
@@ -273,7 +281,7 @@ export default function App({ initialPath }: AppProps) {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 sm:pt-4">
               <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                 <PrimaryButton
-                  href={`${getPathForPage('sponsor-orphan', language)}#orphans`}
+                  href={getPathForPage('sponsor', language)}
                   size="md"
                   className="sm:px-8 sm:py-3.5 flex items-center gap-2 w-full sm:w-auto justify-center font-medium"
                 >
@@ -349,6 +357,9 @@ export default function App({ initialPath }: AppProps) {
             </motion.div>
           </div>
         </div>
+
+        {/* Children waiting for a sponsor: real cards right under the hero, request opens on the spot */}
+        <HomeSponsorStrip language={language} />
 
         {/* Campaigns Section */}
         <div className="mb-12">
@@ -715,6 +726,7 @@ export default function App({ initialPath }: AppProps) {
   return (
     <>
       {renderPage()}
+      <SponsorStickyBar page={currentPage} language={language} />
       <WhatsAppButton page={currentPage} />
       <AppPromo page={currentPage} language={language} />
     </>

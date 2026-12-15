@@ -214,6 +214,13 @@ export const seo = {
       keywords: joinKeywords([...baseKeywords, 'orphan sponsorship app', 'sponsor an orphan app', 'Trahom app']),
       schemaType: 'WebPage'
     },
+    sponsor: {
+      title: 'Sponsor an Orphan in Gaza | Delivered Hand to Hand',
+      description:
+        'Sponsor an orphan in Gaza: choose a child, receive their verified documents and follow every delivery in the Trahom app. Registered in Ontario, Canada.',
+      keywords: joinKeywords([...baseKeywords, 'sponsor an orphan Gaza', 'orphan sponsorship', 'Trahom app']),
+      schemaType: 'WebPage'
+    },
     'sponsor-orphan': {
       title: 'Sponsor a Gaza Orphan | Secure, Verified Support',
       description:

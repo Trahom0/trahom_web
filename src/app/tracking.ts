@@ -23,6 +23,94 @@ export const OPEN_CONSENT_EVENT = 'trahom:open-consent';
 
 export type Consent = 'accepted' | 'declined' | null;
 
+// ---------------------------------------------------------------------------------------------------------
+// Where the visitor came from (utm_source, utm_campaign, and the Google/Meta click ids). Saved on the first
+// page of the visit and replaced only when the visitor arrives again through a new campaign link, so a
+// sponsorship request sent several pages later still carries the campaign that brought the visitor.
+const ATTRIBUTION_KEY = 'trahom-attribution';
+const ATTRIBUTION_DAYS = 30;
+
+export type Attribution = {
+  utm_source?: string;
+  utm_campaign?: string;
+  utm_medium?: string;
+  gclid?: string;
+  fbclid?: string;
+  fbclid_at?: number;
+  landing?: string;
+  at?: number;
+};
+
+const clean = (value: string | null, max = 120) => (value ?? '').trim().slice(0, max).replace(/[^\p{L}\p{N}._\-+ |:/]/gu, '');
+
+export const captureAttribution = () => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fresh: Attribution = {};
+    for (const key of ['utm_source', 'utm_campaign', 'utm_medium', 'gclid', 'fbclid'] as const) {
+      const value = clean(params.get(key), key === 'gclid' || key === 'fbclid' ? 300 : 120);
+      if (value) {
+        fresh[key] = value;
+      }
+    }
+    if (!Object.keys(fresh).length) {
+      return;
+    }
+    if (fresh.fbclid) {
+      fresh.fbclid_at = Date.now();
+    }
+    fresh.landing = window.location.pathname.slice(0, 200);
+    fresh.at = Date.now();
+    window.localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(fresh));
+  } catch {
+    // Private mode: the campaign is simply not remembered.
+  }
+};
+
+export const getAttribution = (): Attribution => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(ATTRIBUTION_KEY) ?? 'null') as Attribution | null;
+    if (!saved || Date.now() - (saved.at ?? 0) > ATTRIBUTION_DAYS * 24 * 60 * 60 * 1000) {
+      return {};
+    }
+    return saved;
+  } catch {
+    return {};
+  }
+};
+
+const readCookie = (name: string) => {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : '';
+};
+
+// Meta's browser id (_fbp) and click id (_fbc), sent with server events so Meta can match them to the ad.
+export const metaBrowserIds = () => {
+  const attribution = getAttribution();
+  const fbc = readCookie('_fbc') || (attribution.fbclid ? `fb.1.${attribution.fbclid_at ?? Date.now()}.${attribution.fbclid}` : '');
+  return { fbp: readCookie('_fbp'), fbc };
+};
+
+// Google Analytics' visitor id (from the _ga cookie), so a sponsorship completed later can be credited
+// to the same visit and imported into Google Ads.
+export const gaClientId = () => {
+  const value = readCookie('_ga');
+  const parts = value.split('.');
+  return parts.length >= 4 ? `${parts[2]}.${parts[3]}` : '';
+};
+
+export const newEventId = () => {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+};
+
+
 type Fbq = ((...args: unknown[]) => void) & { queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown; callMethod?: (...args: unknown[]) => void };
 
 export const getConsent = (): Consent => {
@@ -91,12 +179,14 @@ const gaEvent = (name: string, params: Record<string, string | number>) => {
 
 // "Request documents" on an orphan's card: the main result of the orphan sponsorship campaigns.
 export const trackSponsorRequest = (orphanCode: string, language: string) => {
-  gaEvent('sponsor_request', { orphan_code: orphanCode, language });
+  gaEvent('sponsor_request', { orphan_code: orphanCode, language, method: 'whatsapp' });
   gaEvent('conversion', { send_to: GOOGLE_ADS_SPONSOR_CONVERSION });
+  metaEvent('Lead', { content_name: 'whatsapp_documents', content_category: 'orphan_sponsorship' });
 };
 
-export const trackWhatsAppClick = (page: string) => {
-  gaEvent('whatsapp_click', { page_key: page });
+export const trackWhatsAppClick = (page: string, orphanCode = '') => {
+  gaEvent('whatsapp_click', orphanCode ? { page_key: page, orphan_code: orphanCode } : { page_key: page });
+  metaEvent('Lead', { content_name: 'whatsapp', content_category: page });
 };
 
 // A tap on a "get the app" link. placement says where on the site it was (hero banner or app section).
@@ -117,13 +207,47 @@ const fbq = (...args: unknown[]) => {
   w.fbq?.(...args);
 };
 
+// Sends one event to Meta twice with the same event id: from the browser (pixel) and from our server
+// (Conversions API, /api/meta-event), so events blocked in the browser still arrive and Meta counts each
+// once. Only after consent, like the pixel itself.
+const metaEvent = (name: string, params: Record<string, string | number> = {}, eventId = newEventId()) => {
+  if (typeof window === 'undefined' || getConsent() !== 'accepted') {
+    return;
+  }
+  loadMetaPixel();
+  fbq('track', name, params, { eventID: eventId });
+  try {
+    const body = JSON.stringify({ event_name: name, event_id: eventId, url: window.location.href, ...metaBrowserIds(), params });
+    void fetch('/api/meta-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined);
+  } catch {
+    // Measurement must never break the page.
+  }
+};
+
+// The sponsorship landing page was opened.
+export const trackSponsorPageView = (language: string) => {
+  gaEvent('view_item_list', { item_list_name: 'sponsor_page', language });
+  metaEvent('ViewContent', { content_name: 'sponsor_page', content_category: 'orphan_sponsorship' });
+};
+
+// The sponsorship request form was sent. The server reports the same Lead to Meta with this event id
+// (and the hashed phone number for matching), so only the browser half is sent from here.
+export const trackSponsorFormSent = (orphanCode: string, language: string, eventId: string) => {
+  gaEvent('sponsor_request', { orphan_code: orphanCode, language, method: 'form' });
+  gaEvent('generate_lead', { form: 'sponsor', language });
+  gaEvent('conversion', { send_to: GOOGLE_ADS_SPONSOR_CONVERSION });
+  if (getConsent() === 'accepted') {
+    loadMetaPixel();
+    fbq('track', 'Lead', { content_name: 'sponsor_form', content_category: 'orphan_sponsorship' }, { eventID: eventId });
+  }
+};
+
 // Called on first load and on every page change inside the site.
 export const trackPageView = () => {
   if (typeof window === 'undefined' || getConsent() !== 'accepted') {
     return;
   }
-  loadMetaPixel();
-  fbq('track', 'PageView');
+  metaEvent('PageView');
 };
 
 // The visitor pressed "proceed to payment".

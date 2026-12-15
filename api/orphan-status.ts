@@ -17,6 +17,7 @@
 //   TRAHOM_WEBSITE_API_SECRET  the same random value as in Firebase Secret Manager (at least 32 characters).
 import { createHmac, timingSafeEqual } from 'crypto';
 import { list, put } from '@vercel/blob';
+import { readAttribution, saveAttribution, sendGa4Event, sendMetaEvents } from './_lib/measure';
 
 const SECRET = process.env.TRAHOM_WEBSITE_API_SECRET ?? '';
 const SPONSORED_FILE = 'orphans/sponsored.json';
@@ -81,6 +82,34 @@ const writeSponsored = async (entries: SponsoredEntry[]) => {
     contentType: 'application/json',
     cacheControlMaxAge: 60
   });
+};
+
+// When the sponsored child had received a request through the website (with the visitor's consent), report
+// the completed sponsorship to Meta (CompleteRegistration) and Google Analytics (sponsorship_completed, which
+// is imported into Google Ads). Reported once per request; a request older than 90 days is ignored.
+const reportCompletedSponsorship = async (code: string) => {
+  const attribution = await readAttribution(code);
+  if (!attribution || attribution.completed_at || Date.now() - Date.parse(attribution.at) > 90 * 24 * 60 * 60 * 1000) {
+    return;
+  }
+  await Promise.all([
+    sendMetaEvents([
+      {
+        event_name: 'CompleteRegistration',
+        event_id: `complete-${attribution.ref}`,
+        event_source_url: attribution.page_url || undefined,
+        user_data: { fbp: attribution.fbp, fbc: attribution.fbc, ph: attribution.ph_hash ? [attribution.ph_hash] : [] },
+        custom_data: { content_name: 'orphan_sponsorship', status: 'sponsored' }
+      }
+    ]),
+    sendGa4Event(attribution.ga_client_id, 'sponsorship_completed', {
+      orphan_code: code,
+      request_ref: attribution.ref,
+      campaign_source: attribution.utm_source,
+      campaign_name: attribution.utm_campaign
+    })
+  ]);
+  await saveAttribution(code, { ...attribution, completed_at: new Date().toISOString() });
 };
 
 const audit = async (action: string, code: string) => {
@@ -150,6 +179,9 @@ export default async function handler(req: any, res: any) {
     }
     if (changed) {
       await audit(status === 'sponsored' ? 'orphan:sponsored' : 'orphan:available-again', code);
+    }
+    if (changed && status === 'sponsored') {
+      await reportCompletedSponsorship(code).catch((error) => console.error('Completed sponsorship report failed', error));
     }
     res.status(200).json({ ok: true, code, status, changed });
   } catch (error) {

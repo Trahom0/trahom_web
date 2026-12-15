@@ -6,6 +6,8 @@ import type { PageKey } from '../routes';
 import { content } from '../../content';
 import { formatTemplate } from '../../content/utils';
 import { PageLayout } from './PageLayout';
+import { SponsorInvite } from './SponsorInvite';
+import { DonationThanks } from './DonationThanks';
 import { PrimaryButton } from './PrimaryButton';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -30,6 +32,8 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
     phone: ''
   });
   const [checkoutStatus, setCheckoutStatus] = useState<'success' | 'cancel' | null>(null);
+  // Stripe's checkout session id, kept so the thank-you card can attach a documentation request to the payment.
+  const [checkoutSessionId, setCheckoutSessionId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -43,6 +47,8 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
     if (status === 'success' || status === 'cancel') {
       setCheckoutStatus(status);
       if (status === 'success') {
+        const sessionId = params.get('session_id') ?? '';
+        setCheckoutSessionId(/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId) ? sessionId : '');
         // Tells the ad account a donation was completed (amount only), if the visitor allowed it.
         reportCompletedDonation();
       }
@@ -216,16 +222,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
       }
       footer={<SiteFooter onNavigate={onNavigate} language={language} />}
     >
-        {checkoutStatus === 'success' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8 bg-[#A8D5E2]/20 text-[#4A90E2] px-6 py-4 rounded-xl text-center"
-          >
-            <p className="font-medium mb-1">{donateContent.status.success.title}</p>
-            <p className="text-sm">{donateContent.status.success.description}</p>
-          </motion.div>
-        )}
+        {checkoutStatus === 'success' && <DonationThanks sessionId={checkoutSessionId} language={language ?? 'EN'} />}
         {checkoutStatus === 'cancel' && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -560,6 +557,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
             ))}
           </div>
         </motion.div>
+        <SponsorInvite language={language ?? 'EN'} className="mt-12" />
     </PageLayout>
   );
 }

@@ -9,6 +9,7 @@ import { actionPaths, localizePath, pagePaths, type LanguageCode, type PageKey, 
 import { cloudinaryVideos } from '../cloudinary';
 import { content } from '../../content';
 import { PageLayout } from './PageLayout';
+import { SponsorInvite } from './SponsorInvite';
 import { RelatedLinks } from './RelatedLinks';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -275,6 +276,7 @@ export function CampaignsPage({ onNavigate, language, onLanguageChange }: Campai
           </button>
         </motion.div>
         <RelatedLinks links={relatedLinks} onNavigate={onNavigate} language={language} />
+        <SponsorInvite language={language ?? 'EN'} className="mt-12" />
     </PageLayout>
   );
 }

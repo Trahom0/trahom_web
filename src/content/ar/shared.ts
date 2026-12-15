@@ -25,13 +25,23 @@ export const shared = {
     "label": "تواصل معنا",
     "ariaLabel": "تواصل مع فريق تراحم عبر واتساب",
     "hint": "واتساب — نرد من الأحد إلى الخميس، 9:00 ص – 4:00 م (بتوقيت غزة)",
-    "messages": {
-      "default": "مرحبًا تراحم، عندي استفسار.",
-      "donate": "مرحبًا تراحم، عندي استفسار عن التبرع.",
-      "sponsor-orphan": "مرحبًا تراحم، أرغب بمعرفة المزيد عن كفالة يتيم.",
-      "campaigns": "مرحبًا تراحم، عندي استفسار عن حملاتكم.",
-      "contact": "مرحبًا تراحم، أرغب بالتواصل معكم.",
-      "careers": "مرحبًا تراحم، عندي استفسار عن العمل أو التطوع معكم."
+    sponsorTemplate: "أرغب بكفالة يتيم (صفحة: {{page}})",
+    pageNames: {
+      "home": "الرئيسية",
+      "mission": "رسالتنا",
+      "impact": "الأثر",
+      "campaigns": "الحملات",
+      "contact": "تواصل",
+      "donate": "تبرّع",
+      "gallery": "المعرض",
+      "careers": "الوظائف",
+      "family-signup": "تسجيل الأيتام",
+      "sponsor-orphan": "كفالة يتيم",
+      "sponsor": "صفحة الكفالة",
+      "app": "التطبيق",
+      "privacy": "سياسة الخصوصية",
+      "terms": "الشروط",
+      "not-found": "صفحة غير موجودة"
     }
   },
   "consent": {
@@ -43,7 +53,12 @@ export const shared = {
   },
   "promoBar": {
     "message": "الشتاء قادم على غزة: أهدِ عائلة دفئًا",
-    "ctaLabel": "تبرع الآن"
+    "ctaLabel": "تبرع الآن",
+    // Alternates with the campaign message above.
+    sponsorMessage: "اكفل يتيماً في غزة، وتابِع وصول كفالتك بنفسك",
+    sponsorCtaLabel: "اختر طفلاً",
+    // The button fixed at the bottom of the screen on phones.
+    stickyLabel: "اكفل يتيماً — اختر طفلاً"
   },
   "notFound": {
     "title": "لم نعثر على هذه الصفحة",

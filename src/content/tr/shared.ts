@@ -25,13 +25,23 @@ export const shared = {
     label: 'Bize yazın',
     ariaLabel: 'Trahom ekibiyle WhatsApp üzerinden yazışın',
     hint: 'WhatsApp — Pazar–Perşembe, 09:00–16:00 (Gazze saati) arasında yanıt veriyoruz',
-    messages: {
-      default: 'Merhaba Trahom, bir sorum var.',
-      donate: 'Merhaba Trahom, bağış hakkında bir sorum var.',
-      'sponsor-orphan': 'Merhaba Trahom, yetim sponsorluğu hakkında bilgi almak istiyorum.',
-      campaigns: 'Merhaba Trahom, kampanyalarınız hakkında bir sorum var.',
-      contact: 'Merhaba Trahom, sizinle iletişime geçmek istiyorum.',
-      careers: 'Merhaba Trahom, sizinle çalışmak veya gönüllü olmak hakkında bir sorum var.'
+    sponsorTemplate: "Bir yetime sponsor olmak istiyorum (sayfa: {{page}})",
+    pageNames: {
+      "home": "Ana sayfa",
+      "mission": "Misyon",
+      "impact": "Etki",
+      "campaigns": "Kampanyalar",
+      "contact": "İletişim",
+      "donate": "Bağış",
+      "gallery": "Galeri",
+      "careers": "Kariyer",
+      "family-signup": "Yetim kaydı",
+      "sponsor-orphan": "Yetim sponsorluğu",
+      "sponsor": "Sponsorluk sayfası",
+      "app": "Uygulama",
+      "privacy": "Gizlilik politikası",
+      "terms": "Koşullar",
+      "not-found": "Sayfa bulunamadı"
     }
   },
   consent: {
@@ -43,7 +53,12 @@ export const shared = {
   },
   promoBar: {
     message: 'Gazze’ye kış geliyor: bir aileye sıcaklık hediye edin',
-    ctaLabel: 'Şimdi bağış yapın'
+    ctaLabel: 'Şimdi bağış yapın',
+    // Alternates with the campaign message above.
+    sponsorMessage: "Gazze'de bir yetime sponsor olun ve sponsorluğunuzu kendiniz takip edin",
+    sponsorCtaLabel: "Bir çocuk seçin",
+    // The button fixed at the bottom of the screen on phones.
+    stickyLabel: "Yetime sponsor olun — bir çocuk seçin"
   },
   "notFound": {
     "title": "Bu sayfa bulunamadı",

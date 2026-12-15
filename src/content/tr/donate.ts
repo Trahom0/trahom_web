@@ -1,4 +1,35 @@
 export const donate = {
+  // Shown after a successful donation: thanks, then an optional request for a specific record (documentation).
+  "thanks": {
+    "title": "Teşekkürler, bağışınız ulaştı",
+    "text": "Makbuzunuz e-posta adresinize gönderilecek. Trahom’un Gazze ekibi bağışınızı ailelere elden teslim eder.",
+    "docTitle": "Bağışınız için özel bir belge ister misiniz?",
+    "docText": "Size uygun olanı seçin. Ekibimiz talebinizi saklar, dağıtımda üzerinde çalışır ve belgeyi size gönderir.",
+    "options": {
+      "photo": "Dağıtımdan bir fotoğraf",
+      "video": "Dağıtımdan kısa bir video",
+      "dedication": "Dağıtımda bir isim veya ithaf yazılması",
+      "report": "Teslimatı doğrulayan kısa bir mesaj"
+    },
+    "dedicationLabel": "Yazılacak isim veya ithaf",
+    "dedicationPlaceholder": "Örneğin: babamın adına veya … ailesi adına",
+    "commentLabel": "Yorumunuz veya talebiniz (isteğe bağlı)",
+    "commentPlaceholder": "Bilmemizi istediğiniz her şey",
+    "whatsappLabel": "Belgeyi almak için WhatsApp numarası (isteğe bağlı, ülke koduyla)",
+    "consentLabel": "Trahom’un talebimi saklamasını ve üzerinde çalışmasını kabul ediyorum.",
+    "privacyNote": "Çocukların gizliliğini korumak için yüzleri belgelerde görünmez.",
+    "submit": "Talebimi gönder",
+    "sending": "Gönderiliyor…",
+    "skip": "Hayır, teşekkürler",
+    "done": "Talebinizi aldık. Ekibimiz üzerinde çalışacak ve belgeyi size gönderecek.",
+    "errors": {
+      "empty": "Bir belge türü seçin veya bir yorum yazın.",
+      "dedication": "Lütfen isim veya ithafı yazın.",
+      "consent": "Lütfen talebinizin saklanmasını kabul edin.",
+      "phone": "Lütfen ülke koduyla geçerli bir WhatsApp numarası girin.",
+      "server": "Talep gönderilemedi. Bize info@trahom.org adresinden yazabilirsiniz."
+    }
+  },
   status: {
     success: {
       title: 'Bağışınız için teşekkür ederiz',

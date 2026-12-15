@@ -56,7 +56,7 @@ export function AppPage({ onNavigate, language, onLanguageChange }: AppPageProps
     setLinks(withCampaign(window.location.search));
   }, []);
 
-  const sponsorHref = `${getPathForPage('sponsor-orphan', currentLanguage)}#orphans`;
+  const sponsorHref = getPathForPage('sponsor', currentLanguage);
   const goToSponsor = (event: { preventDefault: () => void }) => {
     if (!isPlainLeftClick(event)) {
       return;

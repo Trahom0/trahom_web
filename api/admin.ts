@@ -1117,6 +1117,93 @@ const auditAction = async (res: any, user: { email: string; role: Role }) => {
   res.status(200).json({ entries });
 };
 
+// ---------------------------------------------------------------------------------------------------------
+// Documentation requests: donors' requests for a specific record of their donation (from the thank-you
+// card on /donate, see api/donation-note.ts). They are kept as metadata on the Stripe payment or
+// subscription; this lists them and lets the team move each one from new → in_progress → done.
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
+const DOC_STATUSES = ['new', 'in_progress', 'done'] as const;
+
+const stripeGet = async (path: string) => {
+  const response = await fetch(`https://api.stripe.com/v1/${path}`, {
+    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) {
+    throw new Error(`stripe-${response.status}`);
+  }
+  return response.json();
+};
+
+const docRequestsAction = async (res: any) => {
+  if (!STRIPE_SECRET_KEY) {
+    res.status(503).json({ error: 'not-configured' });
+    return;
+  }
+  const query = encodeURIComponent(DOC_STATUSES.map((status) => `metadata['doc_request_status']:'${status}'`).join(' OR '));
+  const [payments, subscriptions] = await Promise.all([
+    stripeGet(`payment_intents/search?limit=100&query=${query}`),
+    stripeGet(`subscriptions/search?limit=100&query=${query}`)
+  ]);
+  const toItem = (kind: 'payment' | 'subscription') => (item: any) => {
+    const m = item.metadata ?? {};
+    const live = Boolean(item.livemode);
+    return {
+      kind,
+      id: String(item.id),
+      amount: kind === 'payment' ? Number(item.amount ?? 0) : Number(item.items?.data?.[0]?.price?.unit_amount ?? 0),
+      currency: String(item.currency ?? 'usd').toUpperCase(),
+      cause: String(m.cause ?? ''),
+      options: String(m.doc_request_options ?? '').split(',').filter(Boolean),
+      dedication: String(m.doc_request_dedication ?? ''),
+      comment: String(m.doc_request_comment ?? ''),
+      whatsapp: String(m.doc_request_whatsapp ?? ''),
+      email: String(m.doc_request_email ?? ''),
+      language: String(m.doc_request_lang ?? ''),
+      at: String(m.doc_request_at ?? ''),
+      status: String(m.doc_request_status ?? 'new'),
+      note: String(m.doc_request_team_note ?? ''),
+      stripeUrl: `https://dashboard.stripe.com/${live ? '' : 'test/'}${kind === 'payment' ? 'payments' : 'subscriptions'}/${item.id}`
+    };
+  };
+  const requests = [...(payments.data ?? []).map(toItem('payment')), ...(subscriptions.data ?? []).map(toItem('subscription'))].sort((a, b) =>
+    b.at.localeCompare(a.at)
+  );
+  res.status(200).json({ requests });
+};
+
+const docRequestStatusAction = async (req: any, res: any, user: { email: string; role: Role }) => {
+  if (!STRIPE_SECRET_KEY) {
+    res.status(503).json({ error: 'not-configured' });
+    return;
+  }
+  const body = await readJsonBody(req, MAX_JSON_BYTES);
+  const kind = body?.kind === 'subscription' ? 'subscriptions' : body?.kind === 'payment' ? 'payment_intents' : '';
+  const id = text(body?.id, 80);
+  const status = text(body?.status, 20);
+  const note = text(body?.note, 300);
+  if (!kind || !/^(pi|sub)_[A-Za-z0-9]+$/.test(id) || !(DOC_STATUSES as readonly string[]).includes(status)) {
+    res.status(400).json({ error: 'invalid' });
+    return;
+  }
+  const form = new URLSearchParams();
+  form.append('metadata[doc_request_status]', status);
+  form.append('metadata[doc_request_team_note]', note);
+  form.append('metadata[doc_request_updated_by]', user.email);
+  const response = await fetch(`https://api.stripe.com/v1/${kind}/${id}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form,
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) {
+    res.status(502).json({ error: 'server' });
+    return;
+  }
+  await audit(user.email, `documentation:${status}`, id, note);
+  res.status(200).json({ ok: true });
+};
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -1184,6 +1271,14 @@ export default async function handler(req: any, res: any) {
     }
     if (req.method === 'POST' && action === 'orphan-available') {
       await setSponsoredAction(req, res, user, false);
+      return;
+    }
+    if (req.method === 'GET' && action === 'doc-requests') {
+      await docRequestsAction(res);
+      return;
+    }
+    if (req.method === 'POST' && action === 'doc-request-status') {
+      await docRequestStatusAction(req, res, user);
       return;
     }
     if (req.method === 'GET' && action === 'app-signups') {

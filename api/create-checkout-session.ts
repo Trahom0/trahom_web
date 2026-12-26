@@ -1,3 +1,4 @@
+import { CURRENT_CAMPAIGNS_FILE, cleanCustomCampaigns } from './_lib/campaigns.js';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const SITE_URL = process.env.SITE_URL;
 const MIN_AMOUNT_CENTS = 100; // $1
@@ -10,6 +11,29 @@ const CAUSE_LABELS: Record<string, string> = {
   'winter-campaign': 'Winter Campaign',
   'food-security': 'Food Security Program',
   'where-needed': 'Where Most Needed'
+};
+
+// A campaign added in the admin panel (id "c-…") can be donated to only while it is marked as running.
+// Its name comes from the stored campaign file, never from the browser.
+const findRunningCustomCampaign = async (id: string) => {
+  const fromEnv = process.env.BLOB_STORE_ID ?? '';
+  const fromToken = (process.env.BLOB_READ_WRITE_TOKEN ?? '').split('_')[3] ?? '';
+  const store = (fromEnv || fromToken).replace(/^store_/, '');
+  if (!/^[A-Za-z0-9]+$/.test(store)) {
+    return null;
+  }
+  try {
+    const response = await fetch(`https://${store}.public.blob.vercel-storage.com/${CURRENT_CAMPAIGNS_FILE}?v=${Date.now()}`, {
+      signal: AbortSignal.timeout(5_000)
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const data = await response.json();
+    return cleanCustomCampaigns(data?.custom).find((campaign) => campaign.id === id && campaign.active) ?? null;
+  } catch {
+    return null;
+  }
 };
 
 const ALLOWED_HOSTS = ['trahom.org', 'www.trahom.org'];
@@ -103,8 +127,9 @@ export default async function handler(req: any, res: any) {
     }
     const amount = Number(body.amount);
     const frequency = body.frequency === 'monthly' ? 'monthly' : 'one-time';
-    const cause = typeof body.cause === 'string' && CAUSE_LABELS[body.cause] ? body.cause : 'where-needed';
-    const causeLabel = CAUSE_LABELS[cause];
+    const custom = typeof body.cause === 'string' && /^c-[a-z0-9]{4,8}$/.test(body.cause) ? await findRunningCustomCampaign(body.cause) : null;
+    const cause = custom ? custom.id : typeof body.cause === 'string' && CAUSE_LABELS[body.cause] ? body.cause : 'where-needed';
+    const causeLabel = custom ? (custom.titleEn || custom.titleAr).slice(0, 80) : CAUSE_LABELS[cause];
     const campaign = typeof body.campaign === 'string' && /^[a-z0-9-]{1,40}$/.test(body.campaign) ? body.campaign : '';
     const rawDonor = typeof body.donor === 'object' && body.donor ? body.donor : {};
     const donor = {

@@ -18,6 +18,7 @@ export const header = {
     { key: 'app', label: 'Uygulama' }
   ],
   allCampaignsLabel: 'Tüm kampanyalar',
+  currentCampaignsLabel: "Şu an süren kampanyalar",
   socialMenuLabel: 'Sosyal medya',
   topLinks: [
     { key: 'family-signup', label: 'Yetim Kaydı' },

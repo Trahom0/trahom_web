@@ -35,6 +35,7 @@
 //   RESEND_API_KEY / RESEND_FROM_EMAIL — already set for the contact form; used for sign-in links and notices.
 import { createDecipheriv, createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'crypto';
 import { del, list, put } from '@vercel/blob';
+import { CURRENT_CAMPAIGNS_FILE, cleanCurrentCampaigns, cleanCustomCampaigns, defaultCurrentCampaigns } from './_lib/campaigns.js';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET ?? '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -1204,6 +1205,56 @@ const docRequestStatusAction = async (req: any, res: any, user: { email: string;
   res.status(200).json({ ok: true });
 };
 
+// ---------------------------------------------------------------------------------------------------------
+// Campaigns running now (admins only): which campaigns the website shows as running, with a status line.
+const readCurrentCampaignsFile = async () => {
+  try {
+    const page: any = await list({ prefix: CURRENT_CAMPAIGNS_FILE, limit: 1 });
+    const file = page.blobs.find((item: { pathname: string }) => item.pathname === CURRENT_CAMPAIGNS_FILE);
+    if (!file) {
+      return defaultCurrentCampaigns();
+    }
+    const data = await readJsonUrl(`${file.url}?v=${Date.now()}`);
+    return {
+      updatedAt: String(data?.updatedAt ?? ''),
+      updatedBy: String(data?.updatedBy ?? ''),
+      campaigns: cleanCurrentCampaigns(data?.campaigns),
+      custom: cleanCustomCampaigns(data?.custom)
+    };
+  } catch {
+    return defaultCurrentCampaigns();
+  }
+};
+
+const currentCampaignsAction = async (res: any, user: { email: string; role: Role }) => {
+  if (user.role !== 'admin') {
+    res.status(403).json({ error: 'forbidden' });
+    return;
+  }
+  res.status(200).json(await readCurrentCampaignsFile());
+};
+
+const saveCurrentCampaignsAction = async (req: any, res: any, user: { email: string; role: Role }) => {
+  if (user.role !== 'admin') {
+    res.status(403).json({ error: 'forbidden' });
+    return;
+  }
+  const body = await readJsonBody(req, MAX_JSON_BYTES);
+  const campaigns = cleanCurrentCampaigns(body?.campaigns);
+  const custom = cleanCustomCampaigns(body?.custom);
+  const saved = { updatedAt: new Date().toISOString(), updatedBy: user.email, campaigns, custom };
+  await put(CURRENT_CAMPAIGNS_FILE, JSON.stringify(saved), {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json',
+    cacheControlMaxAge: 60
+  });
+  const running = [...Object.entries(campaigns).filter(([, item]) => item.active).map(([id]) => id), ...custom.filter((item) => item.active).map((item) => item.id)].join(',');
+  await audit(user.email, 'campaigns:current', 'campaigns', running || 'none');
+  res.status(200).json(saved);
+};
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -1271,6 +1322,14 @@ export default async function handler(req: any, res: any) {
     }
     if (req.method === 'POST' && action === 'orphan-available') {
       await setSponsoredAction(req, res, user, false);
+      return;
+    }
+    if (req.method === 'GET' && action === 'current-campaigns') {
+      await currentCampaignsAction(res, user);
+      return;
+    }
+    if (req.method === 'POST' && action === 'save-current-campaigns') {
+      await saveCurrentCampaignsAction(req, res, user);
       return;
     }
     if (req.method === 'GET' && action === 'doc-requests') {

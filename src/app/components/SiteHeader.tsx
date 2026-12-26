@@ -136,6 +136,8 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
   });
   // The sponsorship page: choose a child, then send a request (a full page load).
   const orphansHref = getPathForPage('sponsor', activeLanguage);
+  // "Campaigns running now": the section at the top of the campaigns page (a full page load to the anchor).
+  const currentCampaignsHref = `${getPathForPage('campaigns', activeLanguage)}#current`;
   const sponsorButtonClass =
     'inline-flex items-center justify-center rounded-full bg-[#103b51] text-white hover:bg-[#0c2e40] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e1a226]';
   const promoDonateHref = `${getPathForPage('donate', activeLanguage)}?${promoParams.toString()}`;
@@ -274,6 +276,10 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
                 </a>
                 <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute start-0 top-full pt-3 z-[100]">
                   <div className="bg-white rounded-xl shadow-lg border border-black/5 py-2 min-w-[200px]">
+                    <a href={currentCampaignsHref} className="flex items-center gap-2 px-4 py-2.5 font-semibold text-[#103b51] hover:bg-[#e1a226]/10 transition-colors">
+                      <span className="w-2 h-2 rounded-full bg-[#22c55e]" aria-hidden="true" />
+                      {content.header.currentCampaignsLabel}
+                    </a>
                     <a
                       href={item.href}
                       className="block px-4 py-2.5 hover:bg-[#e1a226]/10 transition-colors"
@@ -414,6 +420,10 @@ export function SiteHeader({ onNavigate, activePage, language, onLanguageChange 
                     </a>
                     {item.key === 'campaigns' && (
                       <div className="flex flex-col gap-2 mt-3 ps-4 border-s-2 border-[#e1a226]/40">
+                        <a href={currentCampaignsHref} className="inline-flex items-center gap-2 text-lg font-semibold text-[#103b51] hover:text-[#e1a226] transition-colors">
+                          <span className="w-2 h-2 rounded-full bg-[#22c55e]" aria-hidden="true" />
+                          {content.header.currentCampaignsLabel}
+                        </a>
                         {topLinks.map((link) => (
                           <a
                             key={link.key}

@@ -18,6 +18,7 @@ export const header = {
     { key: 'app', label: 'App' }
   ],
   allCampaignsLabel: 'All campaigns',
+  currentCampaignsLabel: "Campaigns running now",
   socialMenuLabel: 'Our social media',
   topLinks: [
     { key: 'family-signup', label: 'Orphan Registration' },

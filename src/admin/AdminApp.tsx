@@ -651,6 +651,208 @@ const downloadCsv = (rows: AppSignup[]) => {
   URL.revokeObjectURL(link.href);
 };
 
+// Which campaigns the website shows as "running now" (homepage cards, campaigns page, menu), with an
+// optional status line in three languages and a start date.
+type CampaignStatus = { active: boolean; noteAr: string; noteEn: string; noteTr: string; since: string };
+type CustomCampaignDraft = CampaignStatus & {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  titleTr: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  descriptionTr: string;
+  image: string;
+  color: string;
+};
+const MAX_CUSTOM = 8;
+const CAMPAIGN_NAMES: [string, string][] = [
+  ['winter-campaign', 'حملة الشتاء'],
+  ['water', 'المياه النظيفة'],
+  ['food-security', 'الأمن الغذائي'],
+  ['orphan-sponsorship', 'كفالة الأيتام']
+];
+
+function CurrentCampaignsPanel() {
+  const [campaigns, setCampaigns] = useState<Record<string, CampaignStatus> | null>(null);
+  const [custom, setCustom] = useState<CustomCampaignDraft[]>([]);
+  const [uploadingId, setUploadingId] = useState('');
+  const [meta, setMeta] = useState({ updatedAt: '', updatedBy: '' });
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    call('current-campaigns')
+      .then((data) => {
+        setCampaigns(data.campaigns ?? {});
+        setCustom(Array.isArray(data.custom) ? data.custom : []);
+        setMeta({ updatedAt: data.updatedAt ?? '', updatedBy: data.updatedBy ?? '' });
+      })
+      .catch((loadError) => setError(messageFor(loadError)));
+  }, []);
+
+  const update = (id: string, patch: Partial<CampaignStatus>) => {
+    setMessage('');
+    setCampaigns((current) => ({
+      ...(current ?? {}),
+      [id]: { active: false, noteAr: '', noteEn: '', noteTr: '', since: '', ...(current?.[id] ?? {}), ...patch }
+    }));
+  };
+
+  const updateCustom = (id: string, patch: Partial<CustomCampaignDraft>) => {
+    setMessage('');
+    setCustom((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const addCustom = () => {
+    const id = `c-${Math.random().toString(36).slice(2, 8)}`;
+    setCustom((current) => [
+      ...current,
+      { id, active: false, titleAr: '', titleEn: '', titleTr: '', descriptionAr: '', descriptionEn: '', descriptionTr: '', noteAr: '', noteEn: '', noteTr: '', since: '', image: '', color: 'bg-[#F5A623]' }
+    ]);
+  };
+
+  const uploadCustomImage = async (id: string, file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+    setUploadingId(id);
+    try {
+      const { url } = await call('upload', { data: await shrinkImage(file) });
+      updateCustom(id, { image: url });
+    } catch (uploadError) {
+      setError(messageFor(uploadError));
+    } finally {
+      setUploadingId('');
+    }
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const data = await call('save-current-campaigns', { campaigns, custom });
+      setCampaigns(data.campaigns);
+      setCustom(Array.isArray(data.custom) ? data.custom : []);
+      setMeta({ updatedAt: data.updatedAt ?? '', updatedBy: data.updatedBy ?? '' });
+      setMessage('تم الحفظ. يظهر التغيير على الموقع خلال دقيقة تقريباً.');
+    } catch (saveError) {
+      setError(messageFor(saveError));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!campaigns) {
+    return error ? <p className="rounded-xl bg-rose-50 text-rose-700 p-3">{error}</p> : <p className="text-foreground/60">جارٍ التحميل…</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-foreground/70">
+        اختر الحملات التي تظهر على الموقع بعلامة «جارية الآن»: في بطاقات الصفحة الرئيسية، وفي أعلى صفحة الحملات، وفي القائمة. السطر القصير اختياري،
+        مثلاً: «المرحلة الثانية: توزيع الحرامات في خان يونس». لا تكتب أرقاماً غير موثّقة في النظام.
+      </p>
+      {CAMPAIGN_NAMES.map(([id, name]) => {
+        const item = campaigns[id] ?? { active: false, noteAr: '', noteEn: '', noteTr: '', since: '' };
+        return (
+          <div key={id} className={`bg-white rounded-2xl shadow-sm p-5 space-y-3 border-2 ${item.active ? 'border-emerald-400' : 'border-transparent'}`}>
+            <label className="flex items-center justify-between gap-3 cursor-pointer">
+              <span className="text-lg font-medium">{name}</span>
+              <span className="flex items-center gap-2 text-sm">
+                {item.active ? 'جارية الآن' : 'غير ظاهرة كجارية'}
+                <input type="checkbox" checked={item.active} onChange={(event) => update(id, { active: event.target.checked })} className="w-5 h-5 accent-emerald-600" />
+              </span>
+            </label>
+            {item.active && (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input value={item.noteAr} onChange={(event) => update(id, { noteAr: event.target.value })} maxLength={140} placeholder="سطر الحالة بالعربية (اختياري)" className="rounded-xl border border-black/10 px-3 py-2 text-sm sm:col-span-2" />
+                <input value={item.noteEn} onChange={(event) => update(id, { noteEn: event.target.value })} maxLength={140} placeholder="Status line in English (optional)" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+                <input value={item.noteTr} onChange={(event) => update(id, { noteTr: event.target.value })} maxLength={140} placeholder="Türkçe durum satırı (isteğe bağlı)" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+                <label className="text-sm text-foreground/70 flex items-center gap-2 sm:col-span-2">
+                  بدأت في (اختياري):
+                  <input type="date" value={item.since} onChange={(event) => update(id, { since: event.target.value })} className="rounded-xl border border-black/10 px-3 py-1.5" />
+                </label>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <h3 className="text-lg font-medium pt-4">حملات إضافية</h3>
+      <p className="text-sm text-foreground/70">
+        أضف حملة جديدة (مثلاً حملة وجبات رمضان): عنوان ووصف وصورة. تظهر الحملة على الموقع وفي صفحة التبرع فقط وهي «جارية الآن»، وعند إيقافها تختفي.
+        حتى {MAX_CUSTOM} حملات.
+      </p>
+      {custom.map((item) => (
+        <div key={item.id} className={`bg-white rounded-2xl shadow-sm p-5 space-y-3 border-2 ${item.active ? 'border-emerald-400' : 'border-transparent'}`}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-lg font-medium">{item.titleAr || item.titleEn || 'حملة جديدة'}</span>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              {item.active ? 'جارية الآن' : 'متوقفة (لا تظهر)'}
+              <input type="checkbox" checked={item.active} onChange={(event) => updateCustom(item.id, { active: event.target.checked })} className="w-5 h-5 accent-emerald-600" />
+            </label>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <input value={item.titleAr} onChange={(event) => updateCustom(item.id, { titleAr: event.target.value })} maxLength={80} placeholder="العنوان بالعربية" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={item.titleEn} onChange={(event) => updateCustom(item.id, { titleEn: event.target.value })} maxLength={80} placeholder="Title in English" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={item.titleTr} onChange={(event) => updateCustom(item.id, { titleTr: event.target.value })} maxLength={80} placeholder="Türkçe başlık" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <textarea value={item.descriptionAr} onChange={(event) => updateCustom(item.id, { descriptionAr: event.target.value })} maxLength={300} rows={2} placeholder="وصف قصير بالعربية" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <textarea value={item.descriptionEn} onChange={(event) => updateCustom(item.id, { descriptionEn: event.target.value })} maxLength={300} rows={2} placeholder="Short description in English" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <textarea value={item.descriptionTr} onChange={(event) => updateCustom(item.id, { descriptionTr: event.target.value })} maxLength={300} rows={2} placeholder="Kısa açıklama" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={item.noteAr} onChange={(event) => updateCustom(item.id, { noteAr: event.target.value })} maxLength={140} placeholder="سطر الحالة بالعربية (اختياري)" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={item.noteEn} onChange={(event) => updateCustom(item.id, { noteEn: event.target.value })} maxLength={140} placeholder="Status line (optional)" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={item.noteTr} onChange={(event) => updateCustom(item.id, { noteTr: event.target.value })} maxLength={140} placeholder="Durum satırı (isteğe bağlı)" dir="ltr" className="rounded-xl border border-black/10 px-3 py-2 text-sm" />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            {item.image ? <img src={item.image} alt="" className="w-24 h-16 object-cover rounded-lg" /> : null}
+            <label className="rounded-lg bg-black/5 px-3 py-1.5 cursor-pointer">
+              {uploadingId === item.id ? 'جارٍ الرفع…' : item.image ? 'تغيير الصورة' : 'رفع صورة (بلا وجوه أطفال واضحة)'}
+              <input type="file" accept="image/*" className="hidden" onChange={(event) => void uploadCustomImage(item.id, event.target.files?.[0])} />
+            </label>
+            <label className="flex items-center gap-2">
+              اللون:
+              <select value={item.color} onChange={(event) => updateCustom(item.id, { color: event.target.value })} className="rounded-lg border border-black/10 px-2 py-1">
+                <option value="bg-[#F5A623]">ذهبي</option>
+                <option value="bg-[#A8D5E2]">أزرق فاتح</option>
+                <option value="bg-[#4A90E2]">أزرق</option>
+                <option value="bg-[#F4D8B0]">رملي</option>
+                <option value="bg-[#C9E4C5]">أخضر فاتح</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              بدأت في:
+              <input type="date" value={item.since} onChange={(event) => updateCustom(item.id, { since: event.target.value })} className="rounded-lg border border-black/10 px-2 py-1" />
+            </label>
+            <button type="button" onClick={() => setCustom((current) => current.filter((row) => row.id !== item.id))} className="text-rose-700 hover:underline ms-auto">
+              إزالة الحملة
+            </button>
+          </div>
+        </div>
+      ))}
+      {custom.length < MAX_CUSTOM && (
+        <button type="button" onClick={addCustom} className="rounded-xl border-2 border-dashed border-black/20 px-5 py-3 text-sm hover:bg-black/[0.03]">
+          + إضافة حملة جديدة
+        </button>
+      )}
+
+      {error && <p className="rounded-xl bg-rose-50 text-rose-700 p-3">{error}</p>}
+      {message && <p className="rounded-xl bg-emerald-50 text-emerald-700 p-3">{message}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={saving} onClick={() => void save()} className="rounded-xl bg-[#103b51] text-white px-6 py-2.5 disabled:opacity-50">
+          {saving ? 'جارٍ الحفظ…' : 'حفظ'}
+        </button>
+        {meta.updatedAt && (
+          <span className="text-xs text-foreground/60">
+            آخر تعديل: {formatDate(meta.updatedAt)}
+            {meta.updatedBy ? ` · ${meta.updatedBy}` : ''}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Donors' requests for a specific record of their donation (photo, video, a name or dedication, a delivery
 // message). They live on the donation in Stripe; the team moves each from new to in progress to done.
 type DocRequest = {
@@ -999,7 +1201,7 @@ export function AdminApp() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
-  const [view, setView] = useState<'posts' | 'orphans' | 'app' | 'docs' | 'audit'>('posts');
+  const [view, setView] = useState<'posts' | 'orphans' | 'app' | 'docs' | 'campaigns' | 'audit'>('posts');
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
 
   const loadPosts = useCallback(async () => {
@@ -1156,6 +1358,15 @@ export function AdminApp() {
             {isAdmin && (
               <button
                 type="button"
+                onClick={() => setView('campaigns')}
+                className={`rounded-lg px-4 py-2 ${view === 'campaigns' ? 'bg-white shadow-sm' : 'text-foreground/60'}`}
+              >
+                الحملات الجارية
+              </button>
+            )}
+            {isAdmin && (
+              <button
+                type="button"
                 onClick={() => setView('orphans')}
                 className={`rounded-lg px-4 py-2 ${view === 'orphans' ? 'bg-white shadow-sm' : 'text-foreground/60'}`}
               >
@@ -1204,6 +1415,8 @@ export function AdminApp() {
           <AppSignupsPanel />
         ) : view === 'docs' ? (
           <DocRequestsPanel />
+        ) : view === 'campaigns' && isAdmin ? (
+          <CurrentCampaignsPanel />
         ) : view === 'audit' ? (
           <div className="bg-white rounded-2xl shadow-sm divide-y divide-black/5">
             {auditEntries.length === 0 && <p className="p-6 text-foreground/60">لا يوجد نشاط بعد.</p>}

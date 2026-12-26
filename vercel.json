@@ -73,6 +73,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/current-campaigns",
+      "destination": "/api/field-updates?a=campaigns"
+    },
+    {
       "source": "/api/meta-event",
       "destination": "/api/sponsor-request?a=event"
     },

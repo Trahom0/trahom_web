@@ -42,6 +42,7 @@ export const header = {
     }
   ],
   "allCampaignsLabel": "كل الحملات",
+  "currentCampaignsLabel": "حملات جارية حالياً",
   "socialMenuLabel": "صفحاتنا على السوشيال ميديا",
   "topLinks": [
     {

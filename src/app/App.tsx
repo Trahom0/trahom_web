@@ -37,6 +37,7 @@ import { actionPaths, getPathForPage, getRouteFromPath, localizePath, pagePaths,
 import { cloudinaryVideos } from './cloudinary';
 import { applySeo } from './seo';
 import { captureAttribution, trackPageView } from './tracking';
+import { campaignNote, useCurrentCampaigns } from './currentCampaigns';
 
 type AppProps = {
   initialPath?: string;
@@ -184,6 +185,8 @@ export default function App({ initialPath }: AppProps) {
       videoSrc: cloudinaryVideos.campaignWinter
     }
   };
+  // Campaigns marked as running in the admin panel get a "Running now" badge on the homepage cards.
+  const { running: currentCampaigns } = useCurrentCampaigns();
   const homeCampaigns = homeContent.campaigns.cards.map((card) => ({
     ...card,
     ...homeCampaignMedia[card.id]
@@ -395,6 +398,8 @@ export default function App({ initialPath }: AppProps) {
                   percentage={campaign.percentage}
                   primaryBadge={campaign.primaryBadge}
                   color={campaign.color}
+                  liveBadge={currentCampaigns[campaign.id]?.active ? content.campaigns.current.badge : undefined}
+                  liveNote={currentCampaigns[campaign.id]?.active ? campaignNote(currentCampaigns[campaign.id], language) || undefined : undefined}
                   donateHref={`${localizePath(actionPaths.donate, language)}?cause=${campaign.id}`}
                   onDonateClick={handleDonateWithCause(campaign.id)}
                   onCardClick={handleDonateWithCause(campaign.id)}

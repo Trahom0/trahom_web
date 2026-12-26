@@ -433,7 +433,7 @@ export default function App({ initialPath }: AppProps) {
                 <div className="absolute inset-0 rounded-b-2xl overflow-hidden">
                   <LazyVideo
                     className="w-full h-full object-cover"
-                    poster="https://images.unsplash.com/photo-1710092784814-4a6f158913b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHxoYXBweSUyMGRvbm9ycyUyMHZvbHVudGVlcmluZ3xlbnwxfHx8fDE3Njc1MjYxNDJ8MA&ixlib=rb-4.1.0&q=80&w=1080"
+                    poster="/videos/donors-team-poster.jpg"
                     aria-label={homeContent.campaigns.donorsFeature.videoAriaLabel}
                     src={cloudinaryVideos.donorsFilm}
                   />

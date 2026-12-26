@@ -29,6 +29,9 @@ interface CampaignCardProps {
   sponsorHref?: string;
   onSponsorClick?: (event: ClickEvent) => void;
   onCardClick?: (event: ClickEvent) => void;
+  // "Running now" badge and an optional status line, for campaigns marked as running in the admin panel.
+  liveBadge?: string;
+  liveNote?: string;
 }
 
 export function CampaignCard({
@@ -50,7 +53,9 @@ export function CampaignCard({
   sponsorLabel,
   sponsorHref,
   onSponsorClick,
-  onCardClick
+  onCardClick,
+  liveBadge,
+  liveNote
 }: CampaignCardProps) {
   const primaryBadgeText =
     primaryBadge ?? formatTemplate(content.shared.campaignCard.fundedTemplate, { percent: percentage });
@@ -127,14 +132,26 @@ export function CampaignCard({
         <div className="space-y-3 sm:space-y-4">
           {/* Metadata Badges */}
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <div className="bg-white/90 backdrop-blur-sm rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-medium leading-snug break-words text-center">
-              {primaryBadgeText}
-            </div>
+            {liveBadge ? (
+              <div className="inline-flex items-center gap-1.5 bg-[#103b51] text-white rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold">
+                <span className="relative flex w-2 h-2" aria-hidden="true">
+                  <span className="absolute inline-flex w-full h-full rounded-full bg-[#4ade80] opacity-75 motion-safe:animate-ping" />
+                  <span className="relative inline-flex w-2 h-2 rounded-full bg-[#4ade80]" />
+                </span>
+                {liveBadge}
+              </div>
+            ) : null}
+            {primaryBadgeText ? (
+              <div className="bg-white/90 backdrop-blur-sm rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-medium leading-snug break-words text-center">
+                {primaryBadgeText}
+              </div>
+            ) : null}
           </div>
           
           {/* Title & Description */}
           <h3 className="text-xl sm:text-2xl lg:text-3xl leading-tight">{title}</h3>
           <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">{description}</p>
+          {liveNote ? <p className="text-sm font-semibold text-[#103b51]">{liveNote}</p> : null}
         </div>
       </div>
       

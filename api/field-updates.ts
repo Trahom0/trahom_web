@@ -4,6 +4,8 @@
 // The feed is a single public file in the Blob store (feed/feed.json). Its address is built from the store
 // id, so no store listing is needed: listing is the scarcest operation on Vercel's free plan.
 
+import { CURRENT_CAMPAIGNS_FILE, cleanCurrentCampaigns, cleanCustomCampaigns, defaultCurrentCampaigns } from './_lib/campaigns.js';
+
 const storeId = () => {
   const fromEnv = process.env.BLOB_STORE_ID ?? '';
   const fromToken = (process.env.BLOB_READ_WRITE_TOKEN ?? '').split('_')[3] ?? '';
@@ -20,6 +22,30 @@ export default async function handler(req: any, res: any) {
   const id = storeId();
   if (!id) {
     res.status(503).json({ error: 'Updates are not configured' });
+    return;
+  }
+
+  // /api/current-campaigns is rewritten here (vercel.json): the campaigns marked as running in the admin.
+  if (req.query?.a === 'campaigns') {
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
+    try {
+      const response = await fetch(`https://${id}.public.blob.vercel-storage.com/${CURRENT_CAMPAIGNS_FILE}`, {
+        signal: AbortSignal.timeout(6_000)
+      });
+      if (!response.ok) {
+        res.status(200).json(defaultCurrentCampaigns());
+        return;
+      }
+      const data = await response.json();
+      res.status(200).json({
+        updatedAt: String(data?.updatedAt ?? ''),
+        campaigns: cleanCurrentCampaigns(data?.campaigns),
+        custom: cleanCustomCampaigns(data?.custom).filter((campaign) => campaign.active)
+      });
+    } catch (error) {
+      console.error('Current campaigns read failed', error);
+      res.status(200).json(defaultCurrentCampaigns());
+    }
     return;
   }
 

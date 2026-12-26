@@ -1,4 +1,12 @@
 export const campaigns = {
+  // «Campaigns running now»: which ones are running is chosen in the admin panel (/admin).
+  "current": {
+    "title": "حملات جارية حالياً",
+    "text": "حملات يعمل عليها فريق تراحم في غزة هذه الأيام. تبرعك لأيٍّ منها يصل إلى توزيعاتها الجارية.",
+    "badge": "جارية الآن",
+    "sinceTemplate": "منذ {{date}}",
+    "allTitle": "كل الحملات"
+  },
   "hero": {
     "title": "الحملات الجارية",
     "description": "حملاتنا تنطلق من الواقع، وتصل إلى حيث يكون العون أكثر أثرًا، مع متابعة تضمن الأمانة."

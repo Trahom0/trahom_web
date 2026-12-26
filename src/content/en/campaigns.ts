@@ -1,4 +1,12 @@
 export const campaigns = {
+  // «Campaigns running now»: which ones are running is chosen in the admin panel (/admin).
+  current: {
+    "title": "Campaigns running now",
+    "text": "Campaigns Trahom’s team in Gaza is working on these days. A donation to any of them goes to its current distributions.",
+    "badge": "Running now",
+    "sinceTemplate": "Since {{date}}",
+    "allTitle": "All campaigns"
+  },
   hero: {
     title: 'Active Campaigns',
     description: 'Support our ongoing initiatives to bring hope and assistance to families across Gaza.'

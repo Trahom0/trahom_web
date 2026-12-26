@@ -1,4 +1,6 @@
 import { Filter } from 'lucide-react';
+import { campaignNote, customCampaignCard, useCurrentCampaigns } from '../currentCampaigns';
+import { formatTemplate } from '../../content/utils';
 import { CampaignCard } from './CampaignCard';
 import { ImpactCard } from './ImpactCard';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,6 +25,29 @@ interface CampaignsPageProps {
 export function CampaignsPage({ onNavigate, language, onLanguageChange }: CampaignsPageProps) {
   const campaignsContent = content.campaigns;
   const [selectedCategory, setSelectedCategory] = useState(campaignsContent.filter.allLabel);
+  // Campaigns marked as running in the admin panel: shown first, with a "Running now" badge everywhere.
+  const { running: runningBuiltIn, custom } = useCurrentCampaigns();
+  const languageCode = (language ?? 'EN') as LanguageCode;
+  // Campaigns added in the admin panel appear only while running, with their own photo and texts.
+  const customCards = custom.map((campaign) => customCampaignCard(campaign, languageCode));
+  const currentCampaigns: Record<string, (typeof custom)[number] | (typeof runningBuiltIn)[string]> = {
+    ...runningBuiltIn,
+    ...Object.fromEntries(custom.map((campaign) => [campaign.id, campaign]))
+  };
+  const runningCampaigns = [
+    ...customCards,
+    ...campaignsContent.items.filter((campaign) => currentCampaigns[campaign.id]?.active)
+  ];
+  const formatSince = (since: string) =>
+    since
+      ? formatTemplate(campaignsContent.current.sinceTemplate, {
+          date: new Date(`${since}T12:00:00`).toLocaleDateString(languageCode === 'AR' ? 'ar' : languageCode === 'TR' ? 'tr' : 'en', { day: 'numeric', month: 'long' })
+        })
+      : '';
+  const liveNoteFor = (id: string) => {
+    const item = currentCampaigns[id];
+    return [campaignNote(item, languageCode), formatSince(item?.since ?? '')].filter(Boolean).join(' · ');
+  };
   const navLabelMap = new Map(content.header.navItems.map((item) => [item.key as PageKey, item.label]));
   const relatedLinks = [
     { key: 'mission', label: navLabelMap.get('mission') ?? 'Mission' },
@@ -98,6 +123,44 @@ export function CampaignsPage({ onNavigate, language, onLanguageChange }: Campai
       }
       window.scrollTo(0, 0);
     }
+  };
+
+  const renderCampaign = (
+    campaign: ((typeof campaignsContent.items)[number] | ReturnType<typeof customCampaignCard>) & { sponsorCta?: boolean; image?: string },
+    index: number
+  ) => {
+            const { sponsorCta, id, category: _category, image: customImage, ...cardProps } = campaign;
+            const media = campaignMedia[id] ?? { image: customImage || orphanCampaignImage };
+            const causeId = id;
+            return (
+            <motion.div
+              key={id}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: index * 0.1 }}
+            >
+              <CampaignCard
+                {...cardProps}
+                liveBadge={currentCampaigns[id]?.active ? campaignsContent.current.badge : undefined}
+                liveNote={currentCampaigns[id]?.active ? liveNoteFor(id) || undefined : undefined}
+                image={media.image}
+                imageSrcSet={media.imageSrcSet}
+                imageSizes={media.imageSizes}
+                videoSrc={media.videoSrc}
+                donateHref={
+                  causeId
+                    ? `${localizePath(actionPaths.donate, (language ?? 'EN') as LanguageCode)}?cause=${encodeURIComponent(causeId)}`
+                    : localizePath(actionPaths.donate, (language ?? 'EN') as LanguageCode)
+                }
+                onDonateClick={causeId ? handleDonateWithCause(causeId) : handleNavClick('donate')}
+                onCardClick={causeId ? handleDonateWithCause(causeId) : handleNavClick('donate')}
+                sponsorLabel={sponsorCta ? content.shared.campaignCard.sponsorLabel : undefined}
+                sponsorHref={sponsorCta ? localizePath(actionPaths.sponsorOrphan, (language ?? 'EN') as LanguageCode) : undefined}
+                onSponsorClick={sponsorCta ? handleNavClick('sponsor-orphan') : undefined}
+              />
+            </motion.div>
+          );
   };
 
   return (
@@ -182,6 +245,25 @@ export function CampaignsPage({ onNavigate, language, onLanguageChange }: Campai
           </div>
         </div>
 
+        {/* Campaigns running now (chosen in the admin panel) */}
+        {runningCampaigns.length ? (
+          <section id="current" className="mb-16 scroll-mt-40" aria-labelledby="current-campaigns-title">
+            <div className="mb-6">
+              <h2 id="current-campaigns-title" className="text-2xl sm:text-3xl lg:text-4xl tracking-tight mb-2">
+                {campaignsContent.current.title}
+              </h2>
+              <p className="text-foreground/70 max-w-2xl leading-relaxed">{campaignsContent.current.text}</p>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {runningCampaigns.map((campaign, index) => renderCampaign(campaign, index))}
+            </div>
+          </section>
+        ) : null}
+
+        {runningCampaigns.length ? (
+          <h2 className="text-2xl sm:text-3xl tracking-tight mb-6">{campaignsContent.current.allTitle}</h2>
+        ) : null}
+
         {/* Category Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -219,38 +301,9 @@ export function CampaignsPage({ onNavigate, language, onLanguageChange }: Campai
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
           className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16"
         >
-          {filteredCampaigns.map((campaign, index) => {
-            const { sponsorCta, id, category: _category, ...cardProps } = campaign;
-            const media = campaignMedia[id] ?? { image: orphanCampaignImage };
-            const causeId = id;
-            return (
-            <motion.div
-              key={id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: index * 0.1 }}
-            >
-              <CampaignCard
-                {...cardProps}
-                image={media.image}
-                imageSrcSet={media.imageSrcSet}
-                imageSizes={media.imageSizes}
-                videoSrc={media.videoSrc}
-                donateHref={
-                  causeId
-                    ? `${localizePath(actionPaths.donate, (language ?? 'EN') as LanguageCode)}?cause=${encodeURIComponent(causeId)}`
-                    : localizePath(actionPaths.donate, (language ?? 'EN') as LanguageCode)
-                }
-                onDonateClick={causeId ? handleDonateWithCause(causeId) : handleNavClick('donate')}
-                onCardClick={causeId ? handleDonateWithCause(causeId) : handleNavClick('donate')}
-                sponsorLabel={sponsorCta ? content.shared.campaignCard.sponsorLabel : undefined}
-                sponsorHref={sponsorCta ? localizePath(actionPaths.sponsorOrphan, (language ?? 'EN') as LanguageCode) : undefined}
-                onSponsorClick={sponsorCta ? handleNavClick('sponsor-orphan') : undefined}
-              />
-            </motion.div>
-          );
-          })}
+          {[...(selectedCategory === campaignsContent.filter.allLabel ? customCards : []), ...filteredCampaigns].map((campaign, index) =>
+            renderCampaign(campaign, index)
+          )}
         </motion.div>
 
         {/* CTA Section */}

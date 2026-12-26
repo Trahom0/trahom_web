@@ -1,4 +1,5 @@
-import { Heart, Shield, CheckCircle, Lock, DollarSign, Users, Droplets } from 'lucide-react';
+import { Heart, Shield, CheckCircle, Lock, DollarSign, Users, Droplets, HeartHandshake } from 'lucide-react';
+import { customCampaignCard, useCurrentCampaigns } from '../currentCampaigns';
 import { rememberPendingDonation, reportCompletedDonation, trackCheckoutStarted } from '../tracking';
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
@@ -23,7 +24,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
   const [donationType, setDonationType] = useState<'one-time' | 'monthly'>('one-time');
   const [selectedAmount, setSelectedAmount] = useState<number | 'custom'>(100);
   const [customAmount, setCustomAmount] = useState('');
-  const [selectedCause, setSelectedCause] = useState(donateContent.form.cause.items[0].id);
+  const [selectedCause, setSelectedCause] = useState<string>(donateContent.form.cause.items[0].id);
   const [campaign, setCampaign] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: '',
@@ -154,11 +155,31 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
     'winter-campaign': { icon: Shield, color: 'bg-[#e1a226]' },
     'food-security': { icon: Users, color: 'bg-[#A8D5E2]' }
   };
-  const causes = donateContent.form.cause.items.map((cause) => ({
-    ...cause,
-    ...causeMeta[cause.id]
-  }));
+  // Campaigns added in the admin panel can be chosen here while they are running.
+  const { custom: customCampaigns } = useCurrentCampaigns();
+  const causes = [
+    ...customCampaigns.map((campaign) => {
+      const card = customCampaignCard(campaign, language ?? 'EN');
+      return { id: card.id, name: card.title, description: card.description, icon: HeartHandshake, color: 'bg-[#e1a226]' };
+    }),
+    ...donateContent.form.cause.items.map((cause) => ({
+      ...cause,
+      ...causeMeta[cause.id]
+    }))
+  ];
   const causeIds = causes.map((cause) => cause.id);
+  const causeKey = causeIds.join(',');
+
+  // A link to an added campaign (?cause=c-…) is selected once the running campaigns have loaded.
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const cause = new URLSearchParams(window.location.search).get('cause');
+    if (cause && cause.startsWith('c-') && causeIds.includes(cause)) {
+      setSelectedCause(cause);
+    }
+  }, [causeKey]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {

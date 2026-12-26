@@ -1,4 +1,12 @@
 export const campaigns = {
+  // «Campaigns running now»: which ones are running is chosen in the admin panel (/admin).
+  current: {
+    "title": "Şu an süren kampanyalar",
+    "text": "Trahom’un Gazze ekibinin bu günlerde yürüttüğü kampanyalar. Herhangi birine yaptığınız bağış, süren dağıtımlarına ulaşır.",
+    "badge": "Şu an sürüyor",
+    "sinceTemplate": "{{date}} tarihinden beri",
+    "allTitle": "Tüm kampanyalar"
+  },
   hero: {
     title: 'Devam Eden Acil İnsani Yardım Kampanyaları',
     description: 'Kampanyalarımız sahadaki gerçek ihtiyaçlardan yola çıkar, yardımın en etkili olacağı noktalara ulaşır ve güvenilirliği sağlayan sürekli takip ile yürütülür.'

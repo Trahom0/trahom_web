@@ -110,7 +110,7 @@ export const actionPaths = {
 } as const;
 
 // The team's official WhatsApp number (international format, digits only).
-export const whatsappNumber = '972567075706';
+export const whatsappNumber = '970567075706';
 
 export const socialLinks = {
   facebook: 'https://www.facebook.com/Trahom0',

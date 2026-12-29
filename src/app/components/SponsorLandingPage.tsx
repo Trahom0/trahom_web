@@ -3,7 +3,7 @@ import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { content } from '../../content';
 import { formatTemplate } from '../../content/utils';
 import { getPathForPage, type LanguageCode, type PageKey } from '../routes';
-import { CONSENT_EVENT, trackSponsorPageView, trackWhatsAppClick } from '../tracking';
+import { CONSENT_EVENT, trackKeyPageView, trackSponsorPageView, trackWhatsAppClick } from '../tracking';
 import { PageLayout } from './PageLayout';
 import { PrimaryButton } from './PrimaryButton';
 import { SiteFooter } from './SiteFooter';
@@ -60,6 +60,10 @@ export function SponsorLandingPage({ onNavigate, language, onLanguageChange }: S
   }, []);
 
   // ViewContent for Meta (and the matching GA4 event); sent again if the visitor accepts measurement later.
+  useEffect(() => {
+    trackKeyPageView('sponsor', currentLanguage);
+  }, []);
+
   useEffect(() => {
     trackSponsorPageView(currentLanguage);
     const onConsent = () => trackSponsorPageView(currentLanguage);

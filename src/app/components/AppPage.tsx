@@ -5,7 +5,7 @@ import appScreenCases from '../../assets/app-screen-cases.jpg';
 import { content } from '../../content';
 import { appLinks } from '../appLinks';
 import { getPathForPage, isPlainLeftClick, type LanguageCode, type PageKey } from '../routes';
-import { trackAppDownload } from '../tracking';
+import { trackAppDownload, trackKeyPageView } from '../tracking';
 import { PageLayout } from './PageLayout';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
@@ -47,6 +47,9 @@ const withCampaign = (search: string) => {
 export function AppPage({ onNavigate, language, onLanguageChange }: AppPageProps) {
   const labels = content.appPage;
   const currentLanguage = (language ?? 'EN') as LanguageCode;
+  useEffect(() => {
+    trackKeyPageView('app', currentLanguage);
+  }, []);
   const [links, setLinks] = useState<{ googlePlay: string; appStore: string }>({
     googlePlay: appLinks.googlePlay,
     appStore: appLinks.appStore

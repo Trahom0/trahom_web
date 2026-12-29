@@ -4,7 +4,7 @@ import orphanPlaceholderImage from '../../assets/homepage-card-orphan-campaign.j
 import { content } from '../../content';
 import { formatTemplate } from '../../content/utils';
 import { type LanguageCode, whatsappNumber } from '../routes';
-import { gaClientId, getAttribution, getConsent, metaBrowserIds, newEventId, trackSponsorFormSent, trackSponsorRequest } from '../tracking';
+import { gaClientId, getAttribution, getConsent, metaBrowserIds, newEventId, trackBeginSponsorship, trackSponsorFormSent, trackSponsorRequest } from '../tracking';
 import { AppStoreLinks } from './AppStoreLinks';
 
 // Shared by the sponsorship page (/sponsor) and the homepage strip: the children waiting for a sponsor
@@ -144,6 +144,10 @@ export function RequestSheet({ child, language, onClose }: { child: Child; langu
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [reference, setReference] = useState('');
+
+  useEffect(() => {
+    trackBeginSponsorship(child.code, language);
+  }, [child.code]);
 
   useEffect(() => {
     firstField.current?.focus();

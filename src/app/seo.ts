@@ -168,7 +168,7 @@ const buildSeoPayload = ({ page, seo, path, origin }: ApplySeoArgs & { origin?: 
     hreflang,
     href: toAbsoluteUrl(getPathForPage(page, code), resolvedOrigin)
   }));
-  const xDefault = toAbsoluteUrl(getPathForPage(page, 'EN'), resolvedOrigin);
+  const xDefault = toAbsoluteUrl(getPathForPage(page, 'AR'), resolvedOrigin);
 
   const organizationId = `${resolvedOrigin}/#organization`;
   const websiteId = `${resolvedOrigin}/#website`;

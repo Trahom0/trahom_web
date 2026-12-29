@@ -60,7 +60,7 @@ const renderNotFoundShell = () => {
   const { head } = render('/404', origin);
   return template
     .replace('<!--seo-head-->', () => head)
-    .replace(/<html[^>]*>/, '<html lang="en" dir="ltr">');
+    .replace(/<html[^>]*>/, '<html lang="ar" dir="rtl">');
 };
 fs.writeFileSync(path.join(distDir, '404.html'), renderNotFoundShell(), 'utf-8');
 

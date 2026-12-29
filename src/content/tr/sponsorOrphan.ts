@@ -44,7 +44,7 @@ export const sponsorOrphan = {
     altTemplate: 'Yetim {{code}}'
   },
   whatsapp: {
-    messageTemplate: '{{code}} kodlu yetime sponsor olmak istiyorum'
+    messageTemplate: "Merhaba, Trahom aracılığıyla {{code}} kodlu yetimin sponsorluğu hakkında bilgi almak istiyorum"
   },
   errors: {
     fetch: 'Sponsor verileri yüklenemedi',

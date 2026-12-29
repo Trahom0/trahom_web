@@ -27,7 +27,7 @@ const pages = [
 ];
 
 const languages = [
-  { code: 'EN', prefix: '', hreflang: 'en' },
+  { code: 'EN', prefix: '/en', hreflang: 'en' },
   { code: 'AR', prefix: '/ar', hreflang: 'ar' },
   { code: 'TR', prefix: '/tr', hreflang: 'tr' }
 ];
@@ -48,7 +48,7 @@ const buildAlternateLinks = (route) => {
   const alternates = languages.map(({ prefix, hreflang }) =>
     `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${buildUrl(prefix, route)}" />`
   );
-  alternates.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${buildUrl('', route)}" />`);
+  alternates.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${buildUrl('/ar', route)}" />`);
   return alternates.join('\n');
 };
 

@@ -87,11 +87,27 @@ const readCookie = (name: string) => {
   return match ? decodeURIComponent(match[1]) : '';
 };
 
+// A random id for this browser on our site, kept only after consent. Sent to Meta (hashed on our server,
+// and by the pixel itself) as external_id, so the visitor's events match each other.
+const VISITOR_ID_KEY = 'trahom-vid';
+const visitorId = () => {
+  try {
+    let id = window.localStorage.getItem(VISITOR_ID_KEY) ?? '';
+    if (!/^[\w-]{8,80}$/.test(id)) {
+      id = newEventId();
+      window.localStorage.setItem(VISITOR_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+};
+
 // Meta's browser id (_fbp) and click id (_fbc), sent with server events so Meta can match them to the ad.
 export const metaBrowserIds = () => {
   const attribution = getAttribution();
   const fbc = readCookie('_fbc') || (attribution.fbclid ? `fb.1.${attribution.fbclid_at ?? Date.now()}.${attribution.fbclid}` : '');
-  return { fbp: readCookie('_fbp'), fbc };
+  return { fbp: readCookie('_fbp'), fbc, external_id: getConsent() === 'accepted' ? visitorId() : '' };
 };
 
 // Google Analytics' visitor id (from the _ga cookie), so a sponsorship completed later can be credited
@@ -164,7 +180,8 @@ const loadMetaPixel = () => {
     document.head.appendChild(script);
   }
   w.fbq?.('set', 'autoConfig', false, META_PIXEL_ID);
-  w.fbq?.('init', META_PIXEL_ID);
+  const externalId = visitorId();
+  w.fbq?.('init', META_PIXEL_ID, externalId ? { external_id: externalId } : {});
 };
 
 const gaEvent = (name: string, params: Record<string, string | number>) => {

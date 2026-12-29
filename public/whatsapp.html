@@ -44,7 +44,28 @@
     link.href = url;
     var done = false;
     function go() { if (!done) { done = true; location.replace(url); } }
-    // Send the event first; go to WhatsApp once Google confirms it, or after one second at most.
+    // Meta: Contact, from the pixel and from our server (Conversions API) with the same event id, so Meta
+    // counts it once. Only for visitors who accepted advertising measurement on the site, like everywhere else.
+    try {
+      if (localStorage.getItem('trahom-consent') === 'accepted') {
+        var cookie = function (n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+        var newId = function () { try { return crypto.randomUUID(); } catch (e) { return Date.now() + '-' + Math.random().toString(36).slice(2); } };
+        var vid = localStorage.getItem('trahom-vid') || '';
+        if (!/^[\w-]{8,80}$/.test(vid)) { vid = newId(); localStorage.setItem('trahom-vid', vid); }
+        var eventId = newId();
+        var params = { content_name: 'whatsapp', content_category: 'whatsapp_redirect' };
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('set', 'autoConfig', false, '1607316087532710');
+        fbq('init', '1607316087532710', { external_id: vid });
+        fbq('track', 'Contact', params, { eventID: eventId });
+        fetch('/api/meta-event', {
+          method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_name: 'Contact', event_id: eventId, url: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc'), external_id: vid, params: params })
+        }).catch(function () {});
+      }
+    } catch (e) {}
+
+    // Send the Google event; go to WhatsApp once Google confirms it, or after one second at most.
     gtag('event', 'whatsapp_click', { page_key: 'whatsapp_redirect', language: lang, event_callback: go, event_timeout: 1000 });
     setTimeout(go, 1200);
   })();

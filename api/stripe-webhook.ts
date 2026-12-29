@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { normalizePhone, sendMetaEvents, sha256 } from './_lib/measure.js';
+import { hashedName, normalizePhone, sendMetaEvents, sha256 } from './_lib/measure.js';
 
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const DEFAULT_TOLERANCE_SECONDS = 5 * 60;
@@ -77,7 +77,17 @@ const reportDonationToMeta = async (session: any) => {
         fbp: meta.meta_fbp,
         fbc: meta.meta_fbc,
         em: email ? [sha256(email)] : [],
-        ph: phone ? [sha256(phone)] : []
+        ph: phone ? [sha256(phone)] : [],
+        ...hashedName(String(meta.donor_name ?? session.customer_details?.name ?? '')),
+        external_id: typeof meta.meta_vid === 'string' && meta.meta_vid ? [sha256(meta.meta_vid)] : [],
+        country: (() => {
+          const code = String(session.customer_details?.address?.country ?? meta.meta_country ?? '').toLowerCase();
+          return /^[a-z]{2}$/.test(code) ? [sha256(code)] : [];
+        })(),
+        zp: (() => {
+          const zip = String(session.customer_details?.address?.postal_code ?? '').toLowerCase().replace(/\s/g, '');
+          return zip ? [sha256(zip)] : [];
+        })()
       },
       custom_data: {
         value: session.amount_total / 100,

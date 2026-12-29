@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { normalizePhone, sendMetaEvents, sha256 } from './_lib/measure.js';
 
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const DEFAULT_TOLERANCE_SECONDS = 5 * 60;
@@ -53,6 +54,40 @@ const isValidSignature = (payload: string, secret: string, signatureHeader: stri
   });
 };
 
+// A paid donation, reported to Meta (Conversions API) as Donate with the real amount from Stripe. Only for
+// donations started by visitors who accepted advertising measurement (the checkout stored a meta_event_id),
+// and with the same event id as the browser's Donate, so Meta counts it once.
+const reportDonationToMeta = async (session: any) => {
+  const meta = session?.metadata ?? {};
+  const eventId = typeof meta.meta_event_id === 'string' ? meta.meta_event_id : '';
+  if (!eventId || session?.payment_status !== 'paid' || typeof session?.amount_total !== 'number') {
+    return;
+  }
+  const email = String(session.customer_details?.email ?? '').trim().toLowerCase();
+  const phone = normalizePhone(String(meta.donor_phone ?? session.customer_details?.phone ?? ''));
+  await sendMetaEvents([
+    {
+      event_name: 'Donate',
+      event_id: eventId,
+      event_time: typeof session.created === 'number' ? session.created : undefined,
+      event_source_url: typeof meta.meta_page === 'string' ? meta.meta_page : undefined,
+      user_data: {
+        client_ip_address: meta.meta_ip,
+        client_user_agent: meta.meta_ua,
+        fbp: meta.meta_fbp,
+        fbc: meta.meta_fbc,
+        em: email ? [sha256(email)] : [],
+        ph: phone ? [sha256(phone)] : []
+      },
+      custom_data: {
+        value: session.amount_total / 100,
+        currency: String(session.currency ?? 'usd').toUpperCase(),
+        content_category: meta.frequency === 'monthly' ? 'monthly' : 'one-time'
+      }
+    }
+  ]);
+};
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     res.status(405).send('Method not allowed');
@@ -84,6 +119,9 @@ export default async function handler(req: any, res: any) {
 
     switch (event.type) {
       case 'checkout.session.completed':
+        console.log(`Stripe event received: ${event.type}`);
+        await reportDonationToMeta(event.data?.object);
+        break;
       case 'invoice.payment_succeeded':
       case 'customer.subscription.deleted':
         console.log(`Stripe event received: ${event.type}`);

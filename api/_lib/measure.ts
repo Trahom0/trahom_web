@@ -64,7 +64,60 @@ export type MetaUserData = {
   fbc?: string;
   ph?: string[];
   em?: string[];
+  fn?: string[];
+  ln?: string[];
+  ct?: string[];
+  st?: string[];
+  zp?: string[];
   country?: string[];
+  external_id?: string[];
+};
+
+const cookieValue = (req: any, name: string) => {
+  const match = String(req?.headers?.cookie ?? '').match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
+  if (!match) return '';
+  try {
+    return decodeURIComponent(match[1]).slice(0, 400);
+  } catch {
+    return '';
+  }
+};
+
+const headerText = (req: any, name: string) => {
+  const raw = String(req?.headers?.[name] ?? '');
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+};
+
+// Hashes one value the way Meta asks (lower case, no spaces), or nothing when empty.
+const hashed = (value: string) => {
+  const clean = value.toLowerCase().replace(/[\s.,'-]/g, '');
+  return clean ? [sha256(clean)] : [];
+};
+
+// What a server event can tell Meta about the visitor who made the request, for matching: IP address, browser,
+// Meta's browser and click ids (from the request's cookies when the page did not send them), the visitor's
+// own random id on this site, and the city, region, postcode and country that Vercel derives from the IP
+// address. Everything personal is hashed (SHA-256) except IP, browser and Meta's ids, as Meta requires.
+export const requestUserData = (req: any, extra: { fbp?: string; fbc?: string; externalId?: string } = {}): MetaUserData => ({
+  client_ip_address: clientIp(req),
+  client_user_agent: userAgent(req),
+  fbp: extra.fbp || cookieValue(req, '_fbp'),
+  fbc: extra.fbc || cookieValue(req, '_fbc'),
+  external_id: extra.externalId && /^[\w-]{8,80}$/.test(extra.externalId) ? [sha256(extra.externalId)] : [],
+  country: hashed(headerText(req, 'x-vercel-ip-country')),
+  st: hashed(headerText(req, 'x-vercel-ip-country-region')),
+  ct: hashed(headerText(req, 'x-vercel-ip-city')),
+  zp: hashed(headerText(req, 'x-vercel-ip-postal-code'))
+});
+
+// First and last name, hashed for Meta.
+export const hashedName = (fullName: string) => {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  return { fn: hashed(parts[0] ?? ''), ln: parts.length > 1 ? hashed(parts[parts.length - 1]) : [] };
 };
 
 export type MetaServerEvent = {

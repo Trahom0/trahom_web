@@ -225,6 +225,10 @@ export default async function handler(req: any, res: any) {
       const fbc = cleanText(measurement.fbc, 400);
       if (fbp) params.append('metadata[meta_fbp]', fbp);
       if (fbc) params.append('metadata[meta_fbc]', fbc);
+      const vid = cleanText(measurement.external_id, 80);
+      if (/^[\w-]{8,80}$/.test(vid)) params.append('metadata[meta_vid]', vid);
+      const ipCountry = cleanText(req.headers?.['x-vercel-ip-country'], 2).toLowerCase();
+      if (/^[a-z]{2}$/.test(ipCountry)) params.append('metadata[meta_country]', ipCountry);
       const ip = clientIp(req).slice(0, 60);
       if (ip) params.append('metadata[meta_ip]', ip);
       const ua = userAgent(req).slice(0, 400);

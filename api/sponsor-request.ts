@@ -16,12 +16,13 @@ import {
   clientIp,
   isFromOurSite,
   isOurUrl,
+  hashedName,
   normalizePhone,
+  requestUserData,
   postToCore,
   saveAttribution,
   sendMetaEvents,
-  sha256,
-  userAgent
+  sha256
 } from './_lib/measure.js';
 import { metaEventHandler } from './_lib/meta-event.js';
 
@@ -176,12 +177,9 @@ export default async function handler(req: any, res: any) {
               event_id: eventId,
               event_source_url: isOurUrl(pageUrl) ? pageUrl : undefined,
               user_data: {
-                client_ip_address: clientIp(req),
-                client_user_agent: userAgent(req),
-                fbp,
-                fbc,
-                ph: [phHash],
-                country: /^[a-z]{2}$/i.test(country) ? [sha256(country.toLowerCase())] : []
+                ...requestUserData(req, { fbp, fbc, externalId: text(body?.external_id, 80) }),
+                ...hashedName(name),
+                ph: [phHash]
               },
               custom_data: { content_name: 'sponsor_form', content_category: 'orphan_sponsorship' }
             }

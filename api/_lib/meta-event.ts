@@ -7,7 +7,7 @@
 // Donate is never accepted from a browser: it is sent by /api/stripe-webhook once Stripe confirms the payment.
 // CompleteRegistration is never accepted from a browser: it is
 // sent by /api/orphan-status when Trahom Core records the sponsorship.
-import { clientIp, isFromOurSite, isOurUrl, sendMetaEvents, userAgent } from './measure.js';
+import { isFromOurSite, isOurUrl, requestUserData, sendMetaEvents } from './measure.js';
 
 const ALLOWED_EVENTS = new Set(['PageView', 'ViewContent', 'Lead', 'Contact', 'InitiateCheckout', 'AppDownloadClick']);
 const ALLOWED_PARAMS = new Set(['content_name', 'content_category']);
@@ -53,12 +53,7 @@ export async function metaEventHandler(req: any, res: any) {
       event_name: eventName,
       event_id: eventId,
       event_source_url: url,
-      user_data: {
-        client_ip_address: clientIp(req),
-        client_user_agent: userAgent(req),
-        fbp: text(body?.fbp, 200),
-        fbc: text(body?.fbc, 400)
-      },
+      user_data: requestUserData(req, { fbp: text(body?.fbp, 200), fbc: text(body?.fbc, 400), externalId: text(body?.external_id, 80) }),
       custom_data: params
     }
   ]);

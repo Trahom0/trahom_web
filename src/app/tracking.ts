@@ -177,9 +177,20 @@ const gaEvent = (name: string, params: Record<string, string | number>) => {
   }
 };
 
+// A key page was opened (the app page or the sponsorship page): one event per visit to that page, for Google Ads goals.
+export const trackKeyPageView = (page: 'app' | 'sponsor', language: string) => {
+  gaEvent(page === 'app' ? 'app_page_view' : 'sponsor_page_view', { language });
+};
+
+// The sponsorship request window opened for a chosen child: the start of a sponsorship.
+export const trackBeginSponsorship = (orphanCode: string, language: string) => {
+  gaEvent('begin_sponsorship', { orphan_code: orphanCode, language });
+};
+
 // "Request documents" on an orphan's card: the main result of the orphan sponsorship campaigns.
 export const trackSponsorRequest = (orphanCode: string, language: string) => {
   gaEvent('sponsor_request', { orphan_code: orphanCode, language, method: 'whatsapp' });
+  gaEvent('sponsorship_request', { orphan_code: orphanCode, language, method: 'whatsapp' });
   gaEvent('conversion', { send_to: GOOGLE_ADS_SPONSOR_CONVERSION });
   metaEvent('Lead', { content_name: 'whatsapp_documents', content_category: 'orphan_sponsorship' });
 };
@@ -234,6 +245,7 @@ export const trackSponsorPageView = (language: string) => {
 // (and the hashed phone number for matching), so only the browser half is sent from here.
 export const trackSponsorFormSent = (orphanCode: string, language: string, eventId: string) => {
   gaEvent('sponsor_request', { orphan_code: orphanCode, language, method: 'form' });
+  gaEvent('sponsorship_request', { orphan_code: orphanCode, language, method: 'form' });
   gaEvent('generate_lead', { form: 'sponsor', language });
   gaEvent('conversion', { send_to: GOOGLE_ADS_SPONSOR_CONVERSION });
   if (getConsent() === 'accepted') {

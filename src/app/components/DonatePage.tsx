@@ -1,6 +1,6 @@
 import { Heart, Shield, CheckCircle, Lock, DollarSign, Users, Droplets, HeartHandshake } from 'lucide-react';
 import { customCampaignCard, useCurrentCampaigns } from '../currentCampaigns';
-import { rememberPendingDonation, reportCompletedDonation, trackCheckoutStarted } from '../tracking';
+import { donationMeasurement, rememberPendingDonation, reportCompletedDonation, trackCheckoutStarted } from '../tracking';
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import type { PageKey } from '../routes';
@@ -110,6 +110,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
 
     try {
       const selectedCauseData = causes.find((cause) => cause.id === selectedCause);
+      const measurement = donationMeasurement();
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: {
@@ -122,6 +123,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
           causeLabel: selectedCauseData?.name,
           campaign,
           language: language ?? 'EN',
+          measurement,
           donor: {
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -135,7 +137,7 @@ export function DonatePage({ onNavigate, language, onLanguageChange }: DonatePag
       const data = await response.json().catch(() => null);
       if (response.ok && typeof data?.url === 'string' && data.url.startsWith('https://')) {
         trackCheckoutStarted(amount);
-        rememberPendingDonation(amount, donationType);
+        rememberPendingDonation(amount, donationType, measurement?.event_id ?? '');
         window.location.href = data.url;
         return;
       }

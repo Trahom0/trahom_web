@@ -185,6 +185,7 @@ export const trackKeyPageView = (page: 'app' | 'sponsor', language: string) => {
 // The sponsorship request window opened for a chosen child: the start of a sponsorship.
 export const trackBeginSponsorship = (orphanCode: string, language: string) => {
   gaEvent('begin_sponsorship', { orphan_code: orphanCode, language });
+  metaEvent('InitiateCheckout', { content_name: 'sponsor_form', content_category: 'orphan_sponsorship' });
 };
 
 // "Request documents" on an orphan's card: the main result of the orphan sponsorship campaigns.
@@ -197,12 +198,13 @@ export const trackSponsorRequest = (orphanCode: string, language: string) => {
 
 export const trackWhatsAppClick = (page: string, orphanCode = '') => {
   gaEvent('whatsapp_click', orphanCode ? { page_key: page, orphan_code: orphanCode } : { page_key: page });
-  metaEvent('Lead', { content_name: 'whatsapp', content_category: page });
+  metaEvent('Contact', { content_name: 'whatsapp', content_category: page });
 };
 
 // A tap on a "get the app" link. placement says where on the site it was (hero banner or app section).
 export const trackAppDownload = (store: 'google-play' | 'app-store', placement: string, language: string) => {
   gaEvent('app_download_click', { store, platform: store === 'app-store' ? 'ios' : 'android', placement, language });
+  metaEvent('AppDownloadClick', { content_name: store, content_category: placement }, newEventId(), true);
 };
 
 export const trackContactSent = (language: string) => {
@@ -221,12 +223,12 @@ const fbq = (...args: unknown[]) => {
 // Sends one event to Meta twice with the same event id: from the browser (pixel) and from our server
 // (Conversions API, /api/meta-event), so events blocked in the browser still arrive and Meta counts each
 // once. Only after consent, like the pixel itself.
-const metaEvent = (name: string, params: Record<string, string | number> = {}, eventId = newEventId()) => {
+const metaEvent = (name: string, params: Record<string, string | number> = {}, eventId = newEventId(), custom = false) => {
   if (typeof window === 'undefined' || getConsent() !== 'accepted') {
     return;
   }
   loadMetaPixel();
-  fbq('track', name, params, { eventID: eventId });
+  fbq(custom ? 'trackCustom' : 'track', name, params, { eventID: eventId });
   try {
     const body = JSON.stringify({ event_name: name, event_id: eventId, url: window.location.href, ...metaBrowserIds(), params });
     void fetch('/api/meta-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined);
@@ -268,20 +270,29 @@ export const trackCheckoutStarted = (amount: number) => {
     return;
   }
   loadMetaPixel();
-  fbq('track', 'InitiateCheckout', { value: amount, currency: 'USD' });
+  fbq('track', 'InitiateCheckout', { value: amount, currency: 'USD', content_category: 'donation' });
+};
+
+// Measurement details sent with a new donation, so that our server can report the paid donation to Meta
+// (Conversions API, from the Stripe webhook) with the same event id as the browser's Donate. Empty without consent.
+export const donationMeasurement = () => {
+  if (typeof window === 'undefined' || getConsent() !== 'accepted') {
+    return null;
+  }
+  return { event_id: newEventId(), ...metaBrowserIds() };
 };
 
 // Remember the donation just before going to Stripe, so it can be reported once the visitor comes back paid.
-export const rememberPendingDonation = (amount: number, frequency: string) => {
+export const rememberPendingDonation = (amount: number, frequency: string, eventId = '') => {
   try {
-    window.sessionStorage.setItem(PENDING_DONATION_KEY, JSON.stringify({ amount, frequency, at: Date.now() }));
+    window.sessionStorage.setItem(PENDING_DONATION_KEY, JSON.stringify({ amount, frequency, eventId, at: Date.now() }));
   } catch {
     // Not critical.
   }
 };
 
 export const reportCompletedDonation = () => {
-  let pending: { amount?: number; frequency?: string; at?: number } | null = null;
+  let pending: { amount?: number; frequency?: string; eventId?: string; at?: number } | null = null;
   try {
     pending = JSON.parse(window.sessionStorage.getItem(PENDING_DONATION_KEY) ?? 'null');
     window.sessionStorage.removeItem(PENDING_DONATION_KEY);
@@ -297,5 +308,10 @@ export const reportCompletedDonation = () => {
     return;
   }
   loadMetaPixel();
-  fbq('track', 'Donate', { value: pending.amount, currency: 'USD', content_category: pending.frequency === 'monthly' ? 'monthly' : 'one-time' });
+  fbq(
+    'track',
+    'Donate',
+    { value: pending.amount, currency: 'USD', content_category: pending.frequency === 'monthly' ? 'monthly' : 'one-time' },
+    pending.eventId ? { eventID: pending.eventId } : undefined
+  );
 };

@@ -63,6 +63,7 @@ export type MetaUserData = {
   fbp?: string;
   fbc?: string;
   ph?: string[];
+  em?: string[];
   country?: string[];
 };
 

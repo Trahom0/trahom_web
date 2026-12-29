@@ -3,11 +3,13 @@
 // the pixel with the same event id, so Meta keeps one of the two. Called only after the visitor accepted
 // advertising measurement (see src/app/tracking.ts).
 //
-// Accepted events: PageView, ViewContent, Lead. CompleteRegistration is never accepted from a browser: it is
+// Accepted events: PageView, ViewContent, Lead, Contact (WhatsApp), InitiateCheckout (sponsorship window), AppDownloadClick.
+// Donate is never accepted from a browser: it is sent by /api/stripe-webhook once Stripe confirms the payment.
+// CompleteRegistration is never accepted from a browser: it is
 // sent by /api/orphan-status when Trahom Core records the sponsorship.
 import { clientIp, isFromOurSite, isOurUrl, sendMetaEvents, userAgent } from './measure.js';
 
-const ALLOWED_EVENTS = new Set(['PageView', 'ViewContent', 'Lead']);
+const ALLOWED_EVENTS = new Set(['PageView', 'ViewContent', 'Lead', 'Contact', 'InitiateCheckout', 'AppDownloadClick']);
 const ALLOWED_PARAMS = new Set(['content_name', 'content_category']);
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');

@@ -1,4 +1,5 @@
 import { CURRENT_CAMPAIGNS_FILE, cleanCustomCampaigns } from './_lib/campaigns.js';
+import { clientIp, userAgent } from './_lib/measure.js';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const SITE_URL = process.env.SITE_URL;
 const MIN_AMOUNT_CENTS = 100; // $1
@@ -214,6 +215,22 @@ export default async function handler(req: any, res: any) {
     }
     params.append('metadata[cause]', cause);
     params.append('metadata[frequency]', frequency);
+    // Sent only when the visitor accepted advertising measurement: lets /api/stripe-webhook report the paid
+    // donation to Meta (Conversions API) with the same event id as the browser's Donate event.
+    const measurement = typeof body.measurement === 'object' && body.measurement ? body.measurement : null;
+    const metaEventId = typeof measurement?.event_id === 'string' && /^[\w-]{8,80}$/.test(measurement.event_id) ? measurement.event_id : '';
+    if (metaEventId) {
+      params.append('metadata[meta_event_id]', metaEventId);
+      const fbp = cleanText(measurement.fbp, 200);
+      const fbc = cleanText(measurement.fbc, 400);
+      if (fbp) params.append('metadata[meta_fbp]', fbp);
+      if (fbc) params.append('metadata[meta_fbc]', fbc);
+      const ip = clientIp(req).slice(0, 60);
+      if (ip) params.append('metadata[meta_ip]', ip);
+      const ua = userAgent(req).slice(0, 400);
+      if (ua) params.append('metadata[meta_ua]', ua);
+      params.append('metadata[meta_page]', `${origin}${languagePrefix}/donate`);
+    }
     if (campaign) {
       params.append('metadata[campaign]', campaign);
     }

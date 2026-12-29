@@ -165,7 +165,7 @@ export default async function handler(req: any, res: any) {
     const params = new URLSearchParams();
     params.append('mode', frequency === 'monthly' ? 'subscription' : 'payment');
     // Send the donor back to the donate page in the language they were using.
-    const languagePrefix = ({ AR: '/ar', TR: '/tr' } as Record<string, string>)[cleanText(body.language, 2).toUpperCase()] ?? '';
+    const languagePrefix = ({ AR: '/ar', TR: '/tr', EN: '/en' } as Record<string, string>)[cleanText(body.language, 2).toUpperCase()] ?? '/ar';
     params.append('success_url', `${origin}${languagePrefix}/donate?status=success&session_id={CHECKOUT_SESSION_ID}`);
     const cancelQuery = new URLSearchParams({ status: 'cancel', cause });
     if (campaign) {

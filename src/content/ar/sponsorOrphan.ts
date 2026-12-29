@@ -44,7 +44,7 @@ export const sponsorOrphan = {
     "altTemplate": "ملف يتيم {{code}}"
   },
   "whatsapp": {
-    "messageTemplate": "أرغب في طلب مستندات ملف {{code}}"
+    "messageTemplate": "مرحبا، أريد تفاصيل كفالة اليتيم رقم {{code}} عبر تراحم"
   },
   "errors": {
     "fetch": "تعذّر تحميل بيانات الكفالة",

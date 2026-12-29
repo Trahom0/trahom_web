@@ -44,7 +44,7 @@ export const sponsorOrphan = {
     altTemplate: 'Orphan {{code}}'
   },
   whatsapp: {
-    messageTemplate: "I'd like to sponsor {{code}}"
+    messageTemplate: "Hi, I'd like details about sponsoring orphan {{code}} through Trahom"
   },
   errors: {
     fetch: 'Failed to load sponsor data',

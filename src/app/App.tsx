@@ -33,7 +33,7 @@ import { AppBanner } from './components/AppBanner';
 import { NotFoundPage } from './components/NotFoundPage';
 import waterCampaignImage from '../assets/homepage-card-water.png';
 import { content, setContentLanguage } from '../content';
-import { actionPaths, getPathForPage, getRouteFromPath, localizePath, pagePaths, type LanguageCode, type PageKey, isPlainLeftClick } from './routes';
+import { LANGUAGE_COOKIE, actionPaths, getPathForPage, getRouteFromPath, localizePath, pagePaths, type LanguageCode, type PageKey, isPlainLeftClick } from './routes';
 import { cloudinaryVideos } from './cloudinary';
 import { applySeo } from './seo';
 import { captureAttribution, trackPageView } from './tracking';
@@ -63,12 +63,17 @@ export default function App({ initialPath }: AppProps) {
   });
 
   const handleLanguageChange = (languageCode: string) => {
-    const nextLanguage = (['EN', 'AR', 'TR'].includes(languageCode) ? languageCode : 'EN') as LanguageCode;
+    const nextLanguage = (['EN', 'AR', 'TR'].includes(languageCode) ? languageCode : 'AR') as LanguageCode;
     setContentLanguage(nextLanguage);
     setLanguage(nextLanguage);
     if (typeof window !== 'undefined') {
+      // Keep the choice for later visits: addresses without a language then open in this language.
+      document.cookie = `${LANGUAGE_COOKIE}=${nextLanguage.toLowerCase()}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+      const params = new URLSearchParams(window.location.search);
+      params.delete('lang');
+      const search = params.toString() ? `?${params.toString()}` : '';
       const nextPath = getPathForPage(currentPage, nextLanguage);
-      const nextUrl = `${nextPath}${window.location.search}${window.location.hash}`;
+      const nextUrl = `${nextPath}${search}${window.location.hash}`;
       const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (currentUrl !== nextUrl) {
         window.history.pushState({}, '', nextUrl);

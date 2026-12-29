@@ -18,11 +18,16 @@ export const pagePaths = {
 
 export type PageKey = keyof typeof pagePaths;
 
+// Arabic is the site's default language: an address without a language (trahom.org/sponsor) is sent to
+// the Arabic page by vercel.json, or to the visitor's saved choice, or to ?lang=en / ?lang=tr.
 export const languagePrefixes = {
-  EN: '',
+  EN: '/en',
   AR: '/ar',
   TR: '/tr'
 } as const;
+
+// The cookie that keeps the language a visitor chose with the language button (read by vercel.json).
+export const LANGUAGE_COOKIE = 'trahom-lang';
 
 export type LanguageCode = keyof typeof languagePrefixes;
 
@@ -62,7 +67,7 @@ export const getRouteFromPath = (path: string): { page: PageKey; language: Langu
   const normalized = normalizePath(path);
   const segments = normalized.split('/').filter(Boolean);
   const firstSegment = segments[0]?.toLowerCase();
-  const language = firstSegment && languageAliasMap[firstSegment] ? languageAliasMap[firstSegment] : 'EN';
+  const language = firstSegment && languageAliasMap[firstSegment] ? languageAliasMap[firstSegment] : 'AR';
   const remainingPath = firstSegment && languageAliasMap[firstSegment]
     ? `/${segments.slice(1).join('/')}`
     : normalized;

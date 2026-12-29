@@ -1,22 +1,152 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "tr"
+        }
+      ],
+      "destination": "/tr",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ],
+      "destination": "/ar",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "trahom-lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "trahom-lang",
+          "value": "tr"
+        }
+      ],
+      "destination": "/tr",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "/ar",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "tr"
+        }
+      ],
+      "destination": "/tr/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ],
+      "destination": "/ar/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "trahom-lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "trahom-lang",
+          "value": "tr"
+        }
+      ],
+      "destination": "/tr/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(mission|impact|campaigns|contact|donate|gallery|careers|family-signup|sponsor-orphan|sponsor|app|privacy-policy|terms-of-service)",
+      "destination": "/ar/:page",
+      "permanent": false
+    },
+    {
       "source": "/privacy",
-      "destination": "/privacy-policy",
+      "destination": "/ar/privacy-policy",
       "permanent": true
     },
     {
-      "source": "/:lang(ar|tr)/privacy",
+      "source": "/:lang(ar|en|tr)/privacy",
       "destination": "/:lang/privacy-policy",
       "permanent": true
     },
     {
       "source": "/terms",
-      "destination": "/terms-of-service",
+      "destination": "/ar/terms-of-service",
       "permanent": true
     },
     {
-      "source": "/:lang(ar|tr)/terms",
+      "source": "/:lang(ar|en|tr)/terms",
       "destination": "/:lang/terms-of-service",
       "permanent": true
     },
@@ -26,17 +156,17 @@
       "permanent": false
     },
     {
-      "source": "/:lang(ar|tr)/signup",
+      "source": "/:lang(ar|en|tr)/signup",
       "destination": "/:lang/family-signup",
       "permanent": false
     },
     {
       "source": "/sponsorships",
-      "destination": "/sponsor-orphan",
+      "destination": "/ar/sponsor-orphan",
       "permanent": false
     },
     {
-      "source": "/:lang(ar|tr)/sponsorships",
+      "source": "/:lang(ar|en|tr)/sponsorships",
       "destination": "/:lang/sponsor-orphan",
       "permanent": false
     },
@@ -46,13 +176,8 @@
       "permanent": false
     },
     {
-      "source": "/:lang(ar|tr)/orphans",
+      "source": "/:lang(ar|en|tr)/orphans",
       "destination": "/:lang/sponsor-orphan#orphans",
-      "permanent": false
-    },
-    {
-      "source": "/en/orphans",
-      "destination": "/sponsor-orphan#orphans",
       "permanent": false
     },
     {
@@ -61,13 +186,8 @@
       "permanent": false
     },
     {
-      "source": "/:lang(ar|tr)/kafala",
+      "source": "/:lang(ar|en|tr)/kafala",
       "destination": "/:lang/sponsor",
-      "permanent": false
-    },
-    {
-      "source": "/en/kafala",
-      "destination": "/sponsor",
       "permanent": false
     }
   ],

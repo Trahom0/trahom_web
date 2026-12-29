@@ -85,5 +85,5 @@ export const sponsorLanding = {
   },
   // A short invitation shown on the donation and campaigns pages and after a donation.
   invite: { title: "Want a lasting impact?", text: "Sponsor an orphan: your sponsorship is delivered hand to hand, and you follow every delivery in the Trahom app.", cta: "Choose a child" },
-  whatsappMessageTemplate: 'I would like to sponsor an orphan ({{code}})'
+  whatsappMessageTemplate: "Merhaba, Trahom aracılığıyla {{code}} kodlu yetimin sponsorluğu hakkında bilgi almak istiyorum"
 } as const;

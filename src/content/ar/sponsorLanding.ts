@@ -83,5 +83,5 @@ export const sponsorLanding = {
   },
   // A short invitation shown on the donation and campaigns pages and after a donation.
   invite: { title: "هل تريد أثراً مستمراً؟", text: "اكفل يتيماً: تصل كفالتك يداً بيد، وتتابع كل تسليم عبر تطبيق تراحم.", cta: "اختر طفلاً" },
-  whatsappMessageTemplate: 'أرغب بكفالة يتيم ({{code}})'
+  whatsappMessageTemplate: "مرحبا، أريد تفاصيل كفالة اليتيم رقم {{code}} عبر تراحم"
 } as const;
